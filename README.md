@@ -96,3 +96,8 @@ system — no invented numbers or mockups:
 Built for the AI x City Climate Action Hackathon 2026 (Global Covenant of Mayors, Bloomberg
 Philanthropies, the European Union, Urban Transitions Mission, Esri, C40 Cities, ICLEI, and
 partners).
+
+## Also in this repository
+
+[`rekodi/`](rekodi/README.md) is a separate app that checks political claims against Kenya's official
+record. It has its own database, number and brand, and shares no code or data with FloodFact AI.

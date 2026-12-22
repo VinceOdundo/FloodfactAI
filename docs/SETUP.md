@@ -45,6 +45,8 @@ Generate each with `openssl rand -hex 32`:
 3. From the WhatsApp → API Setup page, copy the temporary access token (or generate a permanent
    System User token for production) and the phone number ID into `WHATSAPP_ACCESS_TOKEN` /
    `WHATSAPP_PHONE_NUMBER_ID`.
+   Set `NEXT_PUBLIC_WHATSAPP_NUMBER` to the public number (digits only). WhatsApp buttons stay hidden
+   until you do.
 4. Set `WHATSAPP_VERIFY_TOKEN` to any string you choose.
 5. Find `WHATSAPP_APP_SECRET` under App Settings → Basic.
 6. Once deployed, configure the webhook URL in the WhatsApp product's Configuration tab:
