@@ -1,5 +1,6 @@
 import "server-only";
 import { Pool, types, type PoolClient, type QueryResultRow } from "pg";
+import { connection } from "@/lib/database-url";
 import { env } from "@/lib/env";
 
 types.setTypeParser(types.builtins.INT8, Number);
@@ -7,7 +8,7 @@ types.setTypeParser(types.builtins.DATE, (v) => v); // keep dates as YYYY-MM-DD,
 
 const globalPool = globalThis as unknown as { rekodiPool?: Pool };
 export const pool = (globalPool.rekodiPool ??= new Pool({
-  connectionString: env.DATABASE_URL,
+  ...connection(env.DATABASE_URL),
   // Serverless hosts run many copies of the app, so each one keeps few connections and drops them quickly.
   max: process.env.VERCEL ? 3 : 8,
   idleTimeoutMillis: process.env.VERCEL ? 5_000 : 10_000,

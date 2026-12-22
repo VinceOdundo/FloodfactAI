@@ -12,6 +12,7 @@
     "worker": "tsx --conditions=react-server scripts/worker.ts",
     "migrate": "tsx --conditions=react-server scripts/migrate.ts",
     "ingest": "tsx --conditions=react-server scripts/ingest.ts",
+    "vercel-build": "tsx --conditions=react-server scripts/deploy.ts && next build",
     "staff:add": "tsx --conditions=react-server scripts/add-staff.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint .",

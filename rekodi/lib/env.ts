@@ -32,7 +32,10 @@ const schema = z.object({
 
 export type Env = z.infer<typeof schema>;
 
-export function parseEnv(source: Record<string, string | undefined>): Env {
+export function parseEnv(given: Record<string, string | undefined>): Env {
+  // Vercel says which address the site is on.
+  const host = given.VERCEL_PROJECT_PRODUCTION_URL;
+  const source: Record<string, string | undefined> = { ...given, APP_URL: given.APP_URL || (host ? `https://${host}` : undefined) };
   const env = schema.parse(source);
   // `next build` also runs with NODE_ENV=production, but serves nobody.
   if (env.NODE_ENV === "production" && source.NEXT_PHASE !== "phase-production-build") {
