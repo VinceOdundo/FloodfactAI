@@ -40,6 +40,7 @@ export function Chat({ examples, tall = false }: { examples: string[]; tall?: bo
     try {
       const res = await fetch("/api/chat", { method: "POST", body: form });
       const data = (await res.json().catch(() => ({}))) as { replies?: Reply[]; error?: string };
+      if (res.status === 413) throw new Error(data.error ?? "That file is too big. Send a shorter clip or a screenshot."); // the host may refuse it before our code runs
       if (!res.ok || !data.replies) throw new Error(data.error);
       setLog((l) => [...l, ...data.replies!.map((r) => ({ who: "rekodi" as const, text: r.text, buttons: r.buttons }))]);
     } catch (err) {

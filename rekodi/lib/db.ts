@@ -8,7 +8,9 @@ types.setTypeParser(types.builtins.DATE, (v) => v); // keep dates as YYYY-MM-DD,
 const globalPool = globalThis as unknown as { rekodiPool?: Pool };
 export const pool = (globalPool.rekodiPool ??= new Pool({
   connectionString: env.DATABASE_URL,
-  max: 8,
+  // Serverless hosts run many copies of the app, so each one keeps few connections and drops them quickly.
+  max: process.env.VERCEL ? 3 : 8,
+  idleTimeoutMillis: process.env.VERCEL ? 5_000 : 10_000,
   connectionTimeoutMillis: 10_000,
 }));
 pool.on("error", (err) => console.error("Idle database connection failed:", err.message));

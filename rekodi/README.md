@@ -57,6 +57,7 @@ Tests erase their database, and refuse any whose name does not end in `_test`.
 1. Create a new Supabase project (not FloodFact's). Set the variables in `.env.example`. Run `npm run migrate`.
 2. Run two processes from the Docker image: `npm start` (web) and `npm run worker` (replies, clean-up, new Hansard every six hours).
    On a serverless host with no worker, call `/api/cron/tick` every minute and `/api/cron/ingest` daily, with `Authorization: Bearer $CRON_SECRET`. Such hosts often lack ffmpeg and cap uploads, so videos will go to a person.
+   On Vercel, set the project's root directory to `rekodi` and use Supabase's "Transaction pooler" address. `vercel.json` runs both jobs once a day, the most a free plan allows. Before connecting WhatsApp, call `/api/cron/tick` every minute from elsewhere, such as Supabase's `pg_cron`. Uploads over 4.5 MB are refused.
 3. In Meta's app settings, set the webhook to `https://YOUR-DOMAIN/api/webhooks/whatsapp` with your verify token, and subscribe to `messages`.
 4. Add at least three staff: one to write, two to approve.
 5. Point an uptime monitor at `/api/health`. It returns 503 when the database is down or replies are stuck.
