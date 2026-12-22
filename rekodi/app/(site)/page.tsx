@@ -92,8 +92,8 @@ export default async function Home() {
       </section>
 
       <section className="mt-24 grid gap-x-16 gap-y-6 lg:grid-cols-[1.3fr_1fr] lg:items-end">
-        <h2 className="display text-4xl sm:text-6xl">No machine decides. Two editors must agree.</h2>
-        <p className="text-lg leading-relaxed text-soft">Software reads pictures, writes out voice notes and searches documents. It cannot choose a verdict or publish one. Neither can the person who wrote the check. <Link className="link" href="/methodology">How we check</Link></p>
+        <h2 className="display text-4xl sm:text-6xl">AI can answer. Only people can give a verdict.</h2>
+        <p className="text-lg leading-relaxed text-soft">An answer written by AI says so, and every quote in it is checked word for word against its source. A published verdict needs two editors who did not write it. <Link className="link" href="/methodology">How we check</Link></p>
       </section>
 
       <section className="mt-24">

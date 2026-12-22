@@ -56,8 +56,12 @@ test("the river slider and the rules on the home page answer to the visitor", as
   await page.goto("/");
   const near = page.locator("#river [aria-live] >> nth=0");
   const before = await near.textContent();
-  await page.getByLabel(/distance from the river/i).fill("100");
-  await expect(near).not.toHaveText(before!);
+  // The page can be visible before it responds, so move the slider until it does.
+  await expect(async () => {
+    await page.getByLabel(/distance from the river/i).fill("60");
+    await page.getByLabel(/distance from the river/i).fill("100");
+    await expect(near).not.toHaveText(before!, { timeout: 500 });
+  }).toPass({ timeout: 15_000 });
   await page.getByRole("button", { name: "Everyone is forwarding it" }).click();
   await expect(page.locator("#rules").getByText("Elevated risk", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "A real flood" }).click();

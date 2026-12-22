@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { isDemoMode } from "@/lib/config/env";
+import { isDemoMode, showSamples } from "@/lib/config/env";
 import { createClient } from "@/lib/supabase/server";
 import { DEMO_ROLE_COOKIE } from "@/lib/auth/session";
 
@@ -31,7 +31,7 @@ export async function signOut() {
 
 /** DEMO_MODE only — lets a viewer switch roles with no real credentials. */
 export async function setDemoRole(role: "admin" | "ambassador") {
-  if (!isDemoMode()) return;
+  if (!showSamples()) return;
   const cookieStore = await cookies();
   cookieStore.set(DEMO_ROLE_COOKIE, role, { httpOnly: true, sameSite: "lax", path: "/" });
   redirect(role === "admin" ? "/admin" : "/ambassador");

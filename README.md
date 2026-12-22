@@ -47,6 +47,9 @@ mission-control dashboard (live map with real pilot-area boundaries, a searchabl
 index, GIS explorer, analytics, ambassador onboarding) and the ambassador PWA with no real
 credentials. `/blog` has the engineering write-up, illustrated per post.
 
+Sample data only ever appears in `npm run dev`. A production build without a database shows no alerts,
+refuses reports and says the pilot has not started.
+
 To go live with a real Supabase project (and, optionally, real WhatsApp/SMS/AI credentials), see
 [`docs/SETUP.md`](docs/SETUP.md) — nothing in the code needs to change, only environment variables.
 

@@ -1,6 +1,6 @@
 import { NextResponse, after } from "next/server";
 import type { NextRequest } from "next/server";
-import { env, isDemoMode } from "@/lib/config/env";
+import { env } from "@/lib/config/env";
 import { MEDIA_LABEL, parseWhatsAppMessages, toMediaRef, type InboundMessage } from "@/lib/core/whatsapp-inbound";
 import { claimInboundMessage, releaseInboundMessage } from "@/lib/data/inbound-messages";
 import { createReport } from "@/lib/data/reports";
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
     if (!verifyMetaWebhookSignature(rawBody, signature, env.WHATSAPP_APP_SECRET)) {
       return new NextResponse("Invalid signature", { status: 401 });
     }
-  } else if (env.NODE_ENV === "production" && !isDemoMode()) {
+  } else if (env.NODE_ENV === "production") {
     // Without the secret anyone could forge flood reports.
     return new NextResponse("WHATSAPP_APP_SECRET is not configured", { status: 503 });
   }

@@ -81,7 +81,7 @@ function loadEnv(): Env {
     if (missing.length > 0) {
       throw new Error(
         `Missing required production env vars: ${missing.join(", ")}. ` +
-          `Set DEMO_MODE=true only for a non-production preview without a database.`
+          `Set DEMO_MODE=true to run without a database: the site then says the pilot has not started.`
       );
     }
   }
@@ -105,6 +105,14 @@ export const env = loadEnv();
 
 /** True when there is no real Supabase project configured, or DEMO_MODE is forced on. */
 export const isDemoMode = () => env.DEMO_MODE === true || !env.NEXT_PUBLIC_SUPABASE_URL;
+
+/**
+ * Made-up reports and alerts are for development only. A production site without
+ * a database shows nothing and says so: it must never invent a flood or accept a
+ * report it cannot keep.
+ */
+export const showSamples = () => isDemoMode() && env.NODE_ENV !== "production";
+export const NOT_OPEN = "FloodFact is not taking reports yet, so nobody would see this. If you are in danger, move first, then call 999 or 112.";
 
 export type ProviderMode = "live" | "sandbox";
 

@@ -5,7 +5,7 @@ import { MapCredit } from "@/components/map/mukuru-map";
 import { Brand } from "@/components/brand/logo";
 import { buttonClass } from "@/components/ui/button";
 import { EMERGENCY } from "@/lib/config/emergency";
-import { isDemoMode } from "@/lib/config/env";
+import { isDemoMode, showSamples } from "@/lib/config/env";
 import { whatsappLink } from "@/lib/config/public";
 
 const REPO = "https://github.com/VinceOdundo/FloodfactAI";
@@ -22,7 +22,9 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:p-3">Skip to content</a>
       {isDemoMode() && (
         <p className="bg-[#f3d27a] text-[0.95rem] leading-snug text-brand-950">
-          <span className="wrap block py-2.5"><strong>Demonstration.</strong> The pilot has not started and the alerts here are samples. In danger, call 999 or 112.</span>
+          <span className="wrap block py-2.5">{showSamples()
+            ? <><strong>Demonstration.</strong> The pilot has not started and the alerts here are samples.</>
+            : <><strong>The pilot has not started.</strong> We are not sending warnings or taking reports yet.</>} In danger, call 999 or 112.</span>
         </p>
       )}
       <MarketingHeader />

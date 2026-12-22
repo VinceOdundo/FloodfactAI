@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { isDemoMode } from "@/lib/config/env";
+import { isDemoMode, NOT_OPEN, showSamples } from "@/lib/config/env";
 import { createServiceClient } from "@/lib/supabase/service";
 import { hashPhoneNumber } from "@/lib/security/hashing";
 import type { EvidenceItem, HazardType, RiskEngineOutput } from "@/lib/core/types";
@@ -30,6 +30,7 @@ export interface ReportRow {
 
 export async function createReport(input: CreateReportInput): Promise<string> {
   if (isDemoMode()) {
+    if (!showSamples()) throw new Error(NOT_OPEN);
     // No real database to write to — the public form still confirms
     // submission (see app/(marketing)/report/report-form.tsx), but nothing
     // is persisted and the pipeline is never invoked (see the matching

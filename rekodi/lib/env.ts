@@ -21,6 +21,8 @@ const schema = z.object({
   ANTHROPIC_API_KEY: optional,
   ANTHROPIC_MODEL: z.string().default("claude-opus-5-6"),
 
+  AI_HOURLY_LIMIT: z.coerce.number().int().min(0).default(30), // answers written by AI, across everyone
+
   // Any speech service with a Whisper-style POST /audio/transcriptions endpoint.
   TRANSCRIBE_URL: optional,
   TRANSCRIBE_API_KEY: optional,

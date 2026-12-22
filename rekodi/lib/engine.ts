@@ -11,13 +11,14 @@ import { env } from "@/lib/env";
 import { enqueue, overLimit, type Job } from "@/lib/jobs";
 import { extractClaims, readPicture, type Claim } from "@/lib/llm";
 import * as media from "@/lib/media";
+import { readingFor, tryReading } from "@/lib/reading";
 import { searchRecord } from "@/lib/record";
 import { downloadMedia, markRead, sendWhatsApp } from "@/lib/whatsapp";
 
 /**
  * One engine for WhatsApp and the website, so what people try in the browser is
- * what they get on their phone. The engine picks between published checks and
- * the archive. It never writes a verdict.
+ * what they get on their phone. A published check always wins. Otherwise people
+ * get an AI answer tied to official sources, or plain quotes from the archive.
  */
 export type Channel = "whatsapp" | "web";
 const HOURLY_LIMIT = 30;
@@ -230,8 +231,8 @@ async function pressed(contact: Contact, m: Message): Promise<Reply[]> {
 async function answerClaims(contact: Contact, claims: Claim[], m: Message, mediaId: string | null = null): Promise<Reply[]> {
   if (claims.length === 0) return [say.welcome(contact.lang)];
   const replies: Reply[] = [];
-  for (const claim of claims) {
-    const reply = await answerClaim(contact, claim, m, mediaId);
+  // Side by side, because an AI answer takes a while.
+  for (const reply of await Promise.all(claims.map((claim) => answerClaim(contact, claim, m, mediaId)))) {
     if (!replies.some((r) => r.text === reply.text)) replies.push(reply);
   }
   return replies;
@@ -242,9 +243,15 @@ async function answerClaim(contact: Contact, claim: Claim, m: Message, mediaId: 
   const match = bestMatch(claim.text, await liveChecks());
   if (match) return giveCheck(contact, match.check.check_id);
   const kind = claim.kind === "fact" ? claimKind(claim.text) : claim.kind;
-  if (kind !== "fact") return say.notCheckable(contact.lang, kind);
+  if (kind !== "fact") {
+    // Not something to mark true or false, but people still get the facts around it.
+    const about = await tryReading(claim.text, claim.english);
+    return about && about.kind !== "fact" ? say.reading(contact.lang, claim.text, about, null) : say.notCheckable(contact.lang, kind);
+  }
 
   const saved = await recordClaim(contact, claim.text, m.viral, mediaId);
+  const read = await readingFor(saved.id, claim.text, claim.english);
+  if (read) return say.reading(contact.lang, claim.text, read, saved.id);
   const hits = await searchRecord(claim.english || claim.text, { strict: true, limit: 2 });
   return hits.length ? say.onRecord(contact.lang, hits, saved.id) : say.notChecked(contact.lang, saved.id, saved.submissions);
 }

@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { isDemoMode } from "@/lib/config/env";
+import { isDemoMode, showSamples } from "@/lib/config/env";
 import { createClient } from "@/lib/supabase/server";
 
 export interface Session {
@@ -21,6 +21,7 @@ const DEMO_ROLE_COOKIE = "ff_demo_role";
  */
 export async function getSession(): Promise<Session | null> {
   if (isDemoMode()) {
+    if (!showSamples()) return null;
     const cookieStore = await cookies();
     const demoRole = cookieStore.get(DEMO_ROLE_COOKIE)?.value;
     if (demoRole === "ambassador") {

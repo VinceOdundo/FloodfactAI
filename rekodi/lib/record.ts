@@ -160,23 +160,7 @@ export async function searchRecord(text: string, opts: { limit?: number; strict?
   const limit = opts.limit ?? 20;
   const need = opts.strict ? Math.max(2, Math.ceil(terms.length * 0.7)) : Math.max(1, Math.ceil(terms.length * 0.5));
 
-  type Row = Omit<RecordHit, "quote"> & { text: string; page_text: string };
-  const found = await rows<Row>(
-    `with q as (select string_agg(plainto_tsquery('english', t)::text, ' | ')
-                         filter (where plainto_tsquery('english', t)::text <> '')::tsquery as any_term
-                from unnest($1::text[]) t),
-     hits as (
-       select p.*, (select count(*) from unnest($1::text[]) t where p.tsv @@ plainto_tsquery('english', t) and ${sameWord("p.text", "t")}) as matched, ts_rank_cd(p.tsv, q.any_term, 1) as rank
-       from rekodi.passages p, q where p.tsv @@ q.any_term)
-     select h.document_id as "documentId", d.title, d.url, h.page, d.doc_date as date, s.publisher as source,
-       h.speaker, h.constituency, h.party, h.text, g.text as page_text
-     from hits h
-     join rekodi.documents d on d.id = h.document_id
-     join rekodi.sources s on s.id = d.source_id
-     join rekodi.document_pages g on g.document_id = h.document_id and g.page = h.page
-     where h.matched >= $2
-     order by h.matched desc, h.rank desc, d.doc_date desc nulls last limit $3`,
-    [terms, need, opts.strict ? 40 : limit], opts.db);
+  const found = await lookUp(terms, need, opts.strict ? 40 : limit, opts.db);
 
   const hits = found.flatMap(({ text: passage, page_text, ...hit }) => {
     const quote = bestExcerpt(passage, terms);
@@ -184,6 +168,33 @@ export async function searchRecord(text: string, opts: { limit?: number; strict?
   });
   return opts.strict ? (await onTopic(hits, terms, opts.db)).slice(0, limit) : hits;
 }
+
+/** Whole passages for the AI to read, with the page they came from. */
+export async function passagesFor(query: string, limit = 8) {
+  const terms = contentTerms(query).slice(0, 16);
+  if (terms.length === 0) return [];
+  const found = await lookUp(terms, Math.max(1, Math.ceil(terms.length * 0.5)), limit);
+  return found.map((f) => ({ ...f, text: f.text.length > 2200 ? bestExcerpt(f.text, terms, 2200) : f.text }));
+}
+
+type Row = Omit<RecordHit, "quote"> & { text: string; page_text: string; proves: string };
+const lookUp = (terms: string[], need: number, limit: number, db?: Db) =>
+  rows<Row>(
+    `with q as (select string_agg(plainto_tsquery('english', t)::text, ' | ')
+                         filter (where plainto_tsquery('english', t)::text <> '')::tsquery as any_term
+                from unnest($1::text[]) t),
+     hits as (
+       select p.*, (select count(*) from unnest($1::text[]) t where p.tsv @@ plainto_tsquery('english', t) and ${sameWord("p.text", "t")}) as matched, ts_rank_cd(p.tsv, q.any_term, 1) as rank
+       from rekodi.passages p, q where p.tsv @@ q.any_term)
+     select h.document_id as "documentId", d.title, d.url, h.page, d.doc_date as date, s.publisher as source, s.proves,
+       h.speaker, h.constituency, h.party, h.text, g.text as page_text
+     from hits h
+     join rekodi.documents d on d.id = h.document_id
+     join rekodi.sources s on s.id = d.source_id
+     join rekodi.document_pages g on g.document_id = h.document_id and g.page = h.page
+     where h.matched >= $2
+     order by h.matched desc, h.rank desc, d.doc_date desc nulls last limit $3`,
+    [terms, need, limit], db);
 
 /**
  * Keeps a quote only if the quote itself, not just the speech around it, has

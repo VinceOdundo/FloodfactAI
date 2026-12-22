@@ -11,6 +11,7 @@ export function Chat({ examples, tall = false }: { examples: string[]; tall?: bo
   const [text, setText] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  const [slow, setSlow] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLInputElement>(null);
@@ -21,6 +22,12 @@ export function Chat({ examples, tall = false }: { examples: string[]; tall?: bo
     const last = asked?.[asked.length - 1];
     if (panel.current && last) panel.current.scrollTop = last.offsetTop - panel.current.offsetTop - 16;
   }, [log, busy]);
+
+  useEffect(() => {
+    if (!busy) return;
+    const timer = setTimeout(() => setSlow(true), 4000);
+    return () => { clearTimeout(timer); setSlow(false); };
+  }, [busy]);
 
   async function send(message: { text?: string; button?: Button; file?: File | null }) {
     if (busy) return;
@@ -78,7 +85,7 @@ export function Chat({ examples, tall = false }: { examples: string[]; tall?: bo
             </div>
           </div>
         ))}
-        {busy && <p className="text-soft">Looking in the record…</p>}
+        {busy && <p className="text-soft">{slow ? "Reading official sources and checking every quote. This can take a minute or two." : "Looking in the record…"}</p>}
         {error && <p role="alert" className="font-medium text-stop">{error}</p>}
       </div>
       <form onSubmit={(e) => { e.preventDefault(); if (text.trim() || file) void send({ text: text.trim(), file }); }} className="border-t-2 border-ink p-2.5">

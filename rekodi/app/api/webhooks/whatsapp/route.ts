@@ -5,7 +5,7 @@ import { receive } from "@/lib/engine";
 import { env } from "@/lib/env";
 import { runJobs } from "@/lib/jobs";
 
-export const maxDuration = 120;
+export const maxDuration = 300; // an AI answer can take two minutes
 
 /** Meta calls this once when the webhook is set up. */
 export function GET(req: Request) {

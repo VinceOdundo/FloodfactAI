@@ -135,7 +135,8 @@ scaling every weight by the same factor), so a sandbox demo still reaches realis
 configured. Every UI data-access function in `lib/data/queries/*.ts` checks it and returns static
 fixtures (`lib/data/fixtures.ts`) mirroring `supabase/seed.sql`'s story instead of querying
 Supabase. `/login` additionally offers a role switcher (writes a cookie) instead of real
-authentication. This is how the full click-through demo runs with zero external accounts — see
+authentication. Fixtures and the role switcher only work in development (`showSamples()`): a production build without a
+database shows no alerts, refuses reports with a 503, and has no sign-in. This is how the full click-through demo runs with zero external accounts — see
 `docs/SETUP.md` for what changes once a real Supabase project is added (nothing in the code; only
 environment variables).
 

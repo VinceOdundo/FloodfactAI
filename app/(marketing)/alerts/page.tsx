@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AlertsFeed } from "@/components/alerts/alerts-feed";
 import { MapCredit, MukuruMap } from "@/components/map/mukuru-map";
 import { EMERGENCY } from "@/lib/config/emergency";
-import { isDemoMode } from "@/lib/config/env";
+import { isDemoMode, showSamples } from "@/lib/config/env";
 import { whatsappLink } from "@/lib/config/public";
 import { getPublicAlertFeed } from "@/lib/data/queries/public";
 import { getMukuruRain } from "@/lib/data/rain";
@@ -35,7 +35,7 @@ export default async function AlertsPage() {
           Flood warnings for Mukuru, checked before they are sent. Each one shows what it was checked against.
         </p>
       </header>
-      <AlertsFeed alerts={alerts} wards={WARDS.map((w) => w.name)} sample={isDemoMode()} />
+      <AlertsFeed alerts={alerts} wards={WARDS.map((w) => w.name)} sample={showSamples()} started={!isDemoMode() || showSamples()} />
       <aside className="space-y-10 lg:sticky lg:top-24 lg:self-start">
         <section aria-label="Wards">
           <div className="aspect-[8/7] overflow-hidden bg-surface-muted">
@@ -45,7 +45,7 @@ export default async function AlertsPage() {
             {worst.map((w) => (
               <div key={w.slug} className="flex justify-between gap-4 border-b border-border py-2.5">
                 <dt className="font-medium">{w.name}</dt>
-                <dd className="text-foreground/75">{w.level === "none" ? "No alerts" : `${isDemoMode() ? "Sample: " : ""}${w.level === "warning" ? "warning in force" : "elevated risk"}`}</dd>
+                <dd className="text-foreground/75">{w.level === "none" ? (isDemoMode() ? "Not started" : "No alerts") : `${showSamples() ? "Sample: " : ""}${w.level === "warning" ? "warning in force" : "elevated risk"}`}</dd>
               </div>
             ))}
           </dl>

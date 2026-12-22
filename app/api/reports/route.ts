@@ -1,6 +1,7 @@
 import { NextResponse, after } from "next/server";
 import { headers } from "next/headers";
 import { z } from "zod";
+import { isDemoMode, NOT_OPEN, showSamples } from "@/lib/config/env";
 import { createReport } from "@/lib/data/reports";
 import { runClassificationPipeline } from "@/lib/pipeline/classify";
 import { checkRateLimit } from "@/lib/security/rate-limit";
@@ -16,6 +17,8 @@ const bodySchema = z.object({
 
 /** Public resident web-intake — the fallback channel alongside WhatsApp/SMS/ambassador. */
 export async function POST(request: Request) {
+  if (isDemoMode() && !showSamples()) return NextResponse.json({ error: NOT_OPEN }, { status: 503 });
+
   const headerList = await headers();
   const ip = headerList.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
 

@@ -69,7 +69,7 @@ export const BLOG_POSTS: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Total elapsed time in the sandbox demo: about two minutes end to end, most of it evidence-fetch latency rather than anything that needs speeding up before a real pilot.",
+        text: "In our tests with sample data this takes about two minutes, most of it spent waiting for the evidence. We have not timed it in a real flood.",
       },
     ],
   },
@@ -216,14 +216,14 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "sandbox-mode-and-what-a-partnership-unlocks",
     title: "What's real today, and what a partnership could unlock",
-    excerpt: "Every screen you can see right now runs on real code and an honest sandbox. Here's exactly what changes with real accounts.",
+    excerpt: "The river map and the rain are live. Reports and warnings start with the pilot. Here is exactly what changes with real accounts.",
     category: "Partnerships",
     date: "2026-07-14",
     readMinutes: 4,
     body: [
       {
         type: "p",
-        text: "We built FloodFact AI to be fully demonstrable without a single paid account, and to say so plainly everywhere it matters. Every screen — the public site, the admin console, the ambassador app — runs today from a DEMO_MODE fixture set with the same story a seeded production database would tell.",
+        text: "The river map, the ward boundaries and the rain on this site are real. Reports and warnings are not running yet, and the site says so instead of showing made-up ones. Developers can run every staff screen on their own computer with sample data.",
       },
       {
         type: "p",

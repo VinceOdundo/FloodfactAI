@@ -9,7 +9,8 @@ It sits in the FloodFact repository but shares nothing with it: separate databas
 | They send | They get |
 | --- | --- |
 | A claim editors have already checked | The verdict, a summary, the source and page, and a shareable card |
-| A claim the archive mentions | The exact words, who said them, and a link to the page, labelled "not checked yet" |
+| A claim nobody has checked, with AI on | What the record shows: supports, contradicts, supports part, or does not settle it. Always with context, sources and an AI label |
+| The same, with AI off or unavailable | The exact words from the archive, who said them, and a link to the page, labelled "not checked yet" |
 | Anything else | "Not checked yet", and it joins the checkers' queue |
 | A picture | Compared with published checks, then its words are read and checked |
 | A voice note or video | Written out and confirmed by the sender before checking |
@@ -25,7 +26,13 @@ These are triggers in `db/migrations/0001_init.sql`, so an application bug canno
 - Any edit to a check or its evidence cancels earlier approvals.
 - Published versions, archived pages and the audit log cannot be changed or deleted. A correction is a new version with an explanation.
 
-The model (`lib/llm.ts`) only separates claims and copies words out of pictures. It cannot set a verdict or write a quote.
+## How AI answers
+
+`lib/reading.ts` researches a claim in the archive and on a fixed list of official and independent sites, then drafts a finding. `settle()` in `lib/core/reading.ts` checks the draft without any AI: each quote must be in its source word for word, each figure must be in the claim or a source, and a finding needs an official quote. A second reading that sees only the evidence then looks for mistakes. A draft that fails is rewritten once, then dropped, and people get plain archive quotes instead.
+
+Answers are stored in `rekodi.readings`, apart from checks. They cannot become a published verdict.
+
+With `ANTHROPIC_API_KEY`, calls go to Anthropic. On Vercel without a key, they go through the account's AI Gateway, which needs a payment card on file even for its free monthly credit. `AI_HOURLY_LIMIT` caps answers per hour. To try one without saving anything: `GET /api/cron/read?q=...` with `Authorization: Bearer $CRON_SECRET`.
 
 ## Run it
 

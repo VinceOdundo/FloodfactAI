@@ -7,7 +7,7 @@ import { overLimit } from "@/lib/jobs";
 import { MAX_MEDIA_BYTES, mediaKind, storeMedia } from "@/lib/media";
 import { callerKey } from "@/lib/request";
 
-export const maxDuration = 120;
+export const maxDuration = 300; // an AI answer can take two minutes
 const COOKIE = "rekodi_id";
 const fail = (error: string, status: number) => Response.json({ error }, { status });
 

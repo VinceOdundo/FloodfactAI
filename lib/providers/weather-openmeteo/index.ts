@@ -1,6 +1,6 @@
 import "server-only";
 import type { RainfallEvidence } from "@/lib/core/types";
-import { isDemoMode } from "@/lib/config/env";
+import { showSamples } from "@/lib/config/env";
 import { recordSourceHealth } from "@/lib/data/source-health";
 import type { GeoPoint } from "../shared";
 import { getRainfallLive } from "./live";
@@ -12,7 +12,7 @@ import { getRainfallSandbox } from "./sandbox";
  * quality "unavailable" — it never silently falls back to fabricated data.
  */
 export async function getRainfallEvidence(point: GeoPoint): Promise<RainfallEvidence> {
-  if (isDemoMode()) {
+  if (showSamples()) {
     return getRainfallSandbox(point);
   }
 

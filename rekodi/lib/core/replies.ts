@@ -1,3 +1,4 @@
+import type { Both, Finding, Reading } from "./reading";
 import { pageLink, VERDICT, type LiveCheck } from "./verdicts";
 
 export type Lang = "en" | "sw";
@@ -30,15 +31,15 @@ export const button = {
 export function welcome(l: Lang): Reply {
   return {
     text: pick(l,
-      "*Rekodi* checks political claims in Kenya against the official record.\n\nForward a text, screenshot, voice note or video. You get a published check, or what the record says, with the page.\n\nPeople decide every verdict. We never share your number. Send *delete my data* at any time.\n\nKiswahili: tuma *SW*",
-      "*Rekodi* hulinganisha madai ya kisiasa nchini Kenya na rekodi rasmi.\n\nTuma ujumbe, picha, sauti au video. Utapata jibu lililochapishwa, au kile rekodi inasema, pamoja na ukurasa.\n\nWatu ndio huamua kila jibu. Hatutoi namba yako kwa mtu yeyote. Tuma *futa data yangu* wakati wowote.\n\nEnglish: send *EN*"),
+      "*Rekodi* checks political claims in Kenya against the official record.\n\nForward a text, screenshot, voice note or video. You get a published check, or what official sources say, with the page. Answers written by AI say so.\n\nPeople decide every published verdict. We never share your number. Send *delete my data* at any time.\n\nKiswahili: tuma *SW*",
+      "*Rekodi* hulinganisha madai ya kisiasa nchini Kenya na rekodi rasmi.\n\nTuma ujumbe, picha, sauti au video. Utapata jibu lililochapishwa, au kile vyanzo rasmi vinasema, pamoja na ukurasa. Majibu yaliyoandikwa na AI yanasema hivyo.\n\nWatu ndio huamua kila jibu linalochapishwa. Hatutoi namba yako kwa mtu yeyote. Tuma *futa data yangu* wakati wowote.\n\nEnglish: send *EN*"),
     buttons: [button.human(l)],
   };
 }
 
 export const privacyLine = (l: Lang) => pick(l,
-  "_Rekodi checks political claims. People decide every verdict. Send *delete my data* at any time._",
-  "_Rekodi huangalia madai ya kisiasa. Watu ndio huamua kila jibu. Tuma *futa data yangu* wakati wowote._");
+  "_Rekodi checks political claims. Answers marked AI have not been checked by a person. Send *delete my data* at any time._",
+  "_Rekodi huangalia madai ya kisiasa. Majibu yaliyoandikwa na AI hayajakaguliwa na mtu. Tuma *futa data yangu* wakati wowote._");
 
 export function checked(l: Lang, c: LiveCheck, appUrl: string): Reply {
   const v = VERDICT[c.verdict];
@@ -62,11 +63,39 @@ export function sourceOf(l: Lang, c: LiveCheck): Reply {
   return { text: lines.join("\n\n"), buttons: [button.human(l)] };
 }
 
-export function cite(l: Lang, h: RecordHit): string {
-  const who = h.speaker
-    ? h.speaker + (h.constituency ? ` (${[h.constituency, h.party].filter(Boolean).join(", ")})` : "")
-    : null;
-  return [who, h.title, `${pick(l, "page", "ukurasa")} ${h.page}`].filter(Boolean).join(", ");
+export const who = (h: Pick<RecordHit, "speaker" | "constituency" | "party">): string | null =>
+  h.speaker && h.speaker + (h.constituency ? ` (${[h.constituency, h.party].filter(Boolean).join(", ")})` : "");
+
+export const cite = (l: Lang, h: RecordHit): string => [who(h), h.title, `${pick(l, "page", "ukurasa")} ${h.page}`].filter(Boolean).join(", ");
+
+export const FINDING: Record<Finding, Both> = {
+  supported: { en: "The record supports this", sw: "Rekodi inaunga mkono dai hili" },
+  contradicted: { en: "The record contradicts this", sw: "Rekodi inapingana na dai hili" },
+  partly: { en: "The record supports only part of this", sw: "Rekodi inaunga mkono sehemu tu ya dai hili" },
+  unsettled: { en: "The record does not settle this", sw: "Rekodi haitoi jibu la uhakika" },
+};
+const NOT_FACT = {
+  opinion: { en: "This is an opinion", sw: "Haya ni maoni" },
+  prediction: { en: "This is a prediction", sw: "Huu ni utabiri" },
+};
+export const headline = (r: Reading): Both => (r.kind === "fact" ? FINDING[r.finding] : NOT_FACT[r.kind]);
+
+/** Written by AI from the record. It says so first, and never borrows the words used for published verdicts. */
+export function reading(l: Lang, claim: string, r: Reading, claimId: string | null): Reply {
+  return {
+    text: [
+      `*${headline(r)[l].toUpperCase()}*`,
+      `${pick(l, "Claim", "Dai")}: ${claim}`,
+      r.answer[l],
+      r.context[l] && `*${pick(l, "Context", "Muktadha")}:* ${r.context[l]}`,
+      ...r.evidence.map((e) => `"${e.quote}"\n${[e.speaker, e.title, e.page && `${pick(l, "page", "ukurasa")} ${e.page}`].filter(Boolean).join(", ")}\n${pageLink(e.url, e.page)}`),
+      r.missing[l] && `*${pick(l, "Not found", "Hatukupata")}:* ${r.missing[l]}`,
+      pick(l,
+        "_AI wrote this from the sources above. Each quote is word for word. No person has checked it yet, and AI can be wrong, so open the source before you share._",
+        "_AI imeandika haya kutokana na vyanzo hapo juu. Kila nukuu ni neno kwa neno. Bado hakuna mtu aliyekagua, na AI inaweza kukosea, kwa hivyo fungua chanzo kabla ya kusambaza._"),
+    ].filter(Boolean).join("\n\n"),
+    buttons: claimId ? [button.notify(l, claimId), button.human(l)] : [button.human(l)],
+  };
 }
 
 /** Shows the record without judging the claim. The caveat is part of the message, not a footnote. */

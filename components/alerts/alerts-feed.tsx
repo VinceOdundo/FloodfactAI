@@ -22,7 +22,7 @@ function ago(iso: string): string {
 /** The verdict and place are already in the heading, so drop the capitals that repeat them in the text. */
 const body = (text: string) => text.replace(/^[A-Z\s]+—\s*/, "").replace(/\s*(Verified by|Imethibitishwa na) FloodFact AI\.?$/, "");
 
-export function AlertsFeed({ alerts, wards, sample }: { alerts: PublicAlert[]; wards: string[]; sample: boolean }) {
+export function AlertsFeed({ alerts, wards, sample, started }: { alerts: PublicAlert[]; wards: string[]; sample: boolean; started: boolean }) {
   const [ward, setWard] = useState("all");
   const [kind, setKind] = useState<string>("all");
   const [query, setQuery] = useState("");
@@ -32,6 +32,15 @@ export function AlertsFeed({ alerts, wards, sample }: { alerts: PublicAlert[]; w
     (ward === "all" || a.pilotAreaName === ward) &&
     (kind === "all" || a.classification === kind) &&
     (!q || [a.messageEn, a.messageSw, a.landmark, a.pilotAreaName].some((t) => t?.toLowerCase().includes(q))));
+
+  if (!started) {
+    return (
+      <div className="border-t border-foreground/25 py-10">
+        <p className="text-2xl font-semibold">Warnings have not started yet.</p>
+        <p className="mt-3 max-w-lg text-lg leading-relaxed text-foreground/80">Nobody is checking reports or sending alerts from here. Do not read an empty page as a sign that it is safe. If you see water rising, move first, then call 999 or 112.</p>
+      </div>
+    );
+  }
 
   return (
     <div>
