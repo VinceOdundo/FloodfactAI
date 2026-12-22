@@ -252,6 +252,12 @@ it("quotes only words that are on the archived page", async () => {
   expect(await searchRecord("Committee approved Kibera clinic")).toEqual([]);
 });
 
+it("does not mistake the House for housing", async () => {
+  await archivedDocument("hansard", "The House resolved to adjourn until Tuesday afternoon.");
+  const homes = await archivedDocument("hansard", "The Ministry reported that the housing levy paid for new homes.");
+  expect((await searchRecord("housing")).map((h) => h.documentId)).toEqual([homes]);
+});
+
 it("clears out old messages and files but keeps published pictures", async () => {
   await web("The governor resigned on Monday");
   const old = await media.storeMedia(Buffer.from("old"), "audio/ogg");

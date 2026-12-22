@@ -146,6 +146,9 @@ export async function ingestHansard(limit: number, log: (line: string) => void =
 export const longDate = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
+/** Postgres files "housing" and "the House" under the same root, and every sitting mentions the House. */
+const sameWord = (text: string, term: string) => `(${term} <> 'housing' or ${text} ~* '\\mhousing')`;
+
 /**
  * Finds passages that mention what the text is about. `strict` is for automatic
  * replies, where a loose match would mislead: see `onTopic`. Every quote is checked against the archived page before it
@@ -159,12 +162,11 @@ export async function searchRecord(text: string, opts: { limit?: number; strict?
 
   type Row = Omit<RecordHit, "quote"> & { text: string; page_text: string };
   const found = await rows<Row>(
-    `with q as (select array_agg(plainto_tsquery('english', t)) as each,
-                       string_agg(plainto_tsquery('english', t)::text, ' | ')
+    `with q as (select string_agg(plainto_tsquery('english', t)::text, ' | ')
                          filter (where plainto_tsquery('english', t)::text <> '')::tsquery as any_term
                 from unnest($1::text[]) t),
      hits as (
-       select p.*, (select count(*) from unnest(q.each) e where p.tsv @@ e) as matched, ts_rank_cd(p.tsv, q.any_term, 1) as rank
+       select p.*, (select count(*) from unnest($1::text[]) t where p.tsv @@ plainto_tsquery('english', t) and ${sameWord("p.text", "t")}) as matched, ts_rank_cd(p.tsv, q.any_term, 1) as rank
        from rekodi.passages p, q where p.tsv @@ q.any_term)
      select h.document_id as "documentId", d.title, d.url, h.page, d.doc_date as date, s.publisher as source,
        h.speaker, h.constituency, h.party, h.text, g.text as page_text
@@ -197,7 +199,7 @@ async function onTopic(hits: RecordHit[], terms: string[], db?: Db): Promise<Rec
        from unnest($1::text[]) t where numnode(plainto_tsquery('english', t)) > 0 order by n`, [terms], db),
     rows<{ i: number; found: string[] }>(
       `select i::int, array_agg(t) as found from unnest($1::text[]) with ordinality q(quote, i), unnest($2::text[]) t
-       where rekodi.fts(quote) @@ plainto_tsquery('english', t) group by i`, [hits.map((h) => h.quote), terms], db),
+       where rekodi.fts(quote) @@ plainto_tsquery('english', t) and ${sameWord("quote", "t")} group by i`, [hits.map((h) => h.quote), terms], db),
   ]);
   const required = new Set([...ranked.slice(0, Math.ceil(ranked.length / 2)).map((c) => c.t), ...terms.filter((t) => /\d/.test(t))]);
   const good = new Set(present
