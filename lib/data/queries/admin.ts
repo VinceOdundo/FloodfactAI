@@ -295,6 +295,7 @@ export async function getDataSourceHealth(): Promise<DataSourceHealthRow[]> {
 }
 
 export interface ReportDetail extends ReportListItem {
+  mediaUrls: string[];
   claimedLocationText: string | null;
   evidence: Array<{ source: string; quality: string; numericValue: number | null; fetchedAt: string }>;
   alerts: Array<{ id: string; messageEn: string; status: string; deliveries: Array<{ channel: string; status: string; error: string | null }> }>;
@@ -307,6 +308,7 @@ export async function getReportDetail(id: string): Promise<ReportDetail | null> 
     return {
       ...fixture,
       claimedLocationText: fixture.pilotAreaName,
+      mediaUrls: [],
       evidence: [
         { source: "open_meteo", quality: "degraded", numericValue: 24.5, fetchedAt: fixture.createdAt },
         { source: "arcgis_flood_risk", quality: "degraded", numericValue: 1, fetchedAt: fixture.createdAt },
@@ -334,7 +336,7 @@ export async function getReportDetail(id: string): Promise<ReportDetail | null> 
   const { data: r } = await supabase
     .from("reports")
     .select(
-      "id, source_channel, raw_text, claimed_location_text, pilot_area_id, hazard_type, status, created_at, pilot_areas(name), classifications(id, classification, confidence, insufficient_evidence, rationale_en, created_at)"
+      "id, source_channel, raw_text, media_urls, claimed_location_text, pilot_area_id, hazard_type, status, created_at, pilot_areas(name), classifications(id, classification, confidence, insufficient_evidence, rationale_en, created_at)"
     )
     .eq("id", id)
     .maybeSingle();
@@ -375,6 +377,7 @@ export async function getReportDetail(id: string): Promise<ReportDetail | null> 
     sourceChannel: r.source_channel,
     rawText: r.raw_text,
     claimedLocationText: r.claimed_location_text,
+    mediaUrls: r.media_urls ?? [],
     pilotAreaId: r.pilot_area_id,
     pilotAreaName: (r.pilot_areas as unknown as { name: string } | null)?.name ?? null,
     hazardType: r.hazard_type,
@@ -407,6 +410,7 @@ export interface PilotAreaMapPoint {
   populationEstimate: number | null;
   isActivePilot: boolean;
   latestClassification: ClassificationLabel | null;
+  latestReportAt: string | null;
   openEscalations: number;
 }
 
@@ -431,6 +435,7 @@ export async function getPilotAreaMapPoints(includeReference = false): Promise<P
       populationEstimate: a.populationEstimate,
       isActivePilot: a.isActivePilot,
       latestClassification: overlay[a.id]?.latestClassification ?? null,
+      latestReportAt: null,
       openEscalations: overlay[a.id]?.openEscalations ?? 0,
     }));
   }
@@ -448,7 +453,7 @@ export async function getPilotAreaMapPoints(includeReference = false): Promise<P
 
     const { data: latest } = await supabase
       .from("reports")
-      .select("classifications(classification, created_at)")
+      .select("created_at, classifications(classification, created_at)")
       .eq("pilot_area_id", area.id)
       .order("created_at", { ascending: false })
       .limit(1)
@@ -470,6 +475,7 @@ export async function getPilotAreaMapPoints(includeReference = false): Promise<P
       populationEstimate: area.population_estimate,
       isActivePilot: area.is_active_pilot,
       latestClassification: classifications[0]?.classification ?? null,
+      latestReportAt: latest?.created_at ?? null,
       openEscalations: count ?? 0,
     });
   }

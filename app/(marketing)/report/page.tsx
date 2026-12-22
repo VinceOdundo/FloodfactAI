@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ReportForm } from "./report-form";
 import { ClassificationBadge } from "@/components/classification-badge";
+import { whatsappLink } from "@/lib/config/public";
 import { WhatsAppLogo } from "@/components/brand/whatsapp-logo";
 
 export const metadata: Metadata = { title: "Report a Flood or Rumour" };
@@ -21,6 +22,7 @@ const VERDICTS = [
 ];
 
 export default function ReportPage() {
+  const whatsapp = whatsappLink("I have a flood report for Mukuru");
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6">
       <div className="grid gap-10 lg:grid-cols-[1fr_320px] lg:gap-14">
@@ -50,6 +52,7 @@ export default function ReportPage() {
             </ul>
           </div>
 
+          {whatsapp && (
           <div className="mt-4 rounded-2xl border border-emerald-500/30 bg-emerald-50/40 p-5 space-y-3">
             <div className="flex items-start gap-3">
               <WhatsAppLogo className="h-6 w-6 shrink-0" />
@@ -58,12 +61,12 @@ export default function ReportPage() {
                   Prefer reporting via WhatsApp?
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-foreground/70">
-                  Forward any voice note, photo, or rumor directly to the FloodFact AI WhatsApp channel for instant telemetry cross-checking.
+                  Texts are checked automatically. Photos, videos and voice notes go to a person to review.
                 </p>
               </div>
             </div>
             <a
-              href="https://wa.me/254700000000?text=I%20have%20a%20flood%20report%20for%20Mukuru"
+              href={whatsapp}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] py-2 text-xs font-bold text-brand-950 transition-transform duration-150 hover:scale-[1.02] shadow-2xs"
@@ -72,6 +75,7 @@ export default function ReportPage() {
               <span>Send WhatsApp Report</span>
             </a>
           </div>
+          )}
         </aside>
       </div>
     </div>

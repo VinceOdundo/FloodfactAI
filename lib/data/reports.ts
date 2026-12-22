@@ -190,7 +190,11 @@ export async function saveClassification(input: SaveClassificationInput): Promis
 
 export async function createEscalation(reportId: string, classificationId: string | null, reason: string): Promise<void> {
   const supabase = createServiceClient();
-  await supabase.from("escalations").insert({ report_id: reportId, classification_id: classificationId, reason });
+  const { error } = await supabase
+    .from("escalations")
+    .insert({ report_id: reportId, classification_id: classificationId, reason });
+  // Never swallow this: a lost escalation is a report nobody will look at.
+  if (error) throw new Error(`Failed to create escalation: ${error.message}`);
 }
 
 export async function getReporterContact(

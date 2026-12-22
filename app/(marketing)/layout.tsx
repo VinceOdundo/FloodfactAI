@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Code2, Phone, ShieldCheck, ExternalLink, MapPin } from "lucide-react";
 import { MarketingHeader } from "@/components/marketing/header";
+import { whatsappLink } from "@/lib/config/public";
 import { Logomark } from "@/components/brand/logo";
 import { WhatsAppLogo } from "@/components/brand/whatsapp-logo";
 
@@ -27,6 +28,7 @@ const FOOTER_NAV = {
 };
 
 export default function MarketingLayout({ children }: { children: ReactNode }) {
+  const whatsapp = whatsappLink("Hello FloodFact, I want to check a flood report");
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <MarketingHeader />
@@ -45,20 +47,26 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
                   Mukuru Flood & Rumour Verification on WhatsApp
                 </p>
                 <p className="text-xs text-cream-dim">
-                  Forward voice notes, photos, or text messages for immediate AI + ground-truth cross-checking.
+                  Send a text and it is checked against weather, terrain and local reports. A person reviews photos and voice notes.
                 </p>
               </div>
             </div>
-            <a
-              href="https://wa.me/254700000000?text=Hello%20FloodFact%2C%20I%20want%20to%20check%20a%20flood%20report"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs font-bold text-brand-950 transition-transform duration-150 hover:scale-105 shadow-sm"
-            >
-              <WhatsAppLogo className="h-4 w-4" />
-              <span>Verify on WhatsApp</span>
-              <ExternalLink className="h-3 w-3 opacity-70" />
-            </a>
+            {whatsapp ? (
+              <a
+                href={whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs font-bold text-brand-950 shadow-sm"
+              >
+                <WhatsAppLogo className="h-4 w-4" />
+                <span>Verify on WhatsApp</span>
+                <ExternalLink className="h-3 w-3 opacity-70" />
+              </a>
+            ) : (
+              <Link href="/report" className="rounded-xl bg-cream px-4 py-2.5 text-xs font-bold text-brand-950">
+                WhatsApp opens soon. Report here for now
+              </Link>
+            )}
           </div>
         </div>
 
@@ -71,7 +79,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
               <span>FloodFact <span className="text-sage font-sans text-xs uppercase tracking-widest font-bold ml-0.5">AI</span></span>
             </Link>
             <p className="mt-3 text-xs leading-relaxed text-cream-dim">
-              Community-centered, multi-source flood early warning and rumour debunking for informal settlements in Nairobi. Designed for zero false alarms and sub-second citizen verification.
+              Community-centered, multi-source flood early warning and rumour debunking for informal settlements in Nairobi. When the evidence is unclear, a person decides.
             </p>
 
             <div className="mt-4 flex flex-col gap-2 rounded-xl border border-cream-dim/15 bg-cream/5 p-3 text-2xs text-cream-dim">
@@ -140,7 +148,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
           <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 text-center text-xs text-cream-dim/60 sm:flex-row sm:text-left">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-safe shrink-0" />
-              <span>Citizen Privacy Guaranteed: Raw citizen phone numbers are HMAC hashed; never published.</span>
+              <span>Phone numbers are never published. They are stored apart from reports, and every time staff view one it is logged.</span>
             </div>
             <div className="flex items-center gap-4 text-2xs">
               <span>SDG 11 (Resilient Cities)</span>

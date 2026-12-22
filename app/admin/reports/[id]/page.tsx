@@ -16,6 +16,7 @@ import { Card } from "@/components/ui/card";
 import { ClassificationBadge } from "@/components/classification-badge";
 import { RevealContactButton } from "@/components/admin/reveal-contact-button";
 import { WhatsAppLogo } from "@/components/brand/whatsapp-logo";
+import { ReportAttachment } from "@/components/admin/report-attachment";
 import { getReportDetail } from "@/lib/data/queries/admin";
 
 const QUALITY_ICON: Record<string, typeof CheckCircle2> = {
@@ -75,6 +76,9 @@ export default async function ReportDetailPage(props: PageProps<"/admin/reports/
           <p className="mt-1.5 text-base font-medium leading-relaxed text-foreground">
             &ldquo;{report.rawText}&rdquo;
           </p>
+          {report.mediaUrls.map((ref, i) => (
+            <ReportAttachment key={ref} mediaRef={ref} src={`/api/admin/reports/${report.id}/media/${i}`} />
+          ))}
         </div>
       </div>
 

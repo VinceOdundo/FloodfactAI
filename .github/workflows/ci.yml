@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "claude/**"]
   pull_request:
 
 jobs:
@@ -53,10 +53,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install pgvector
+      - name: Install pgvector in the database container
         run: |
-          sudo apt-get update
-          sudo apt-get install -y postgresql-16-pgvector
+          docker exec ${{ job.services.postgres.id }} sh -c \
+            "apt-get update && apt-get install -y --no-install-recommends postgresql-16-pgvector"
 
       - name: Apply local-dev shim, all migrations, and seed data
         env:

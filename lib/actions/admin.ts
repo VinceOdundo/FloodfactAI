@@ -9,10 +9,15 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { revealContactForReport } from "@/lib/security/reveal-contact";
 import { hashPhoneNumber } from "@/lib/security/hashing";
 import { getSession } from "@/lib/auth/session";
+import { writeAuditEvent } from "@/lib/data/audit";
+import { getReporterContact } from "@/lib/data/reports";
+import { sendSmsMessage } from "@/lib/providers/sms-africastalking";
+import { sendWhatsAppMessage } from "@/lib/providers/whatsapp";
 
 export async function resolveEscalation(_prevState: { error: string | null; ok: boolean }, formData: FormData) {
   const escalationId = String(formData.get("escalationId") ?? "");
   const resolutionNotes = String(formData.get("resolutionNotes") ?? "").slice(0, 1000);
+  const reply = String(formData.get("reply") ?? "").trim().slice(0, 1000);
   if (!escalationId || !resolutionNotes.trim()) {
     return { error: "A resolution note is required.", ok: false };
   }
@@ -22,13 +27,38 @@ export async function resolveEscalation(_prevState: { error: string | null; ok: 
   }
 
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from("escalations")
     .update({ status: "resolved", resolution_notes: resolutionNotes, resolved_at: new Date().toISOString() })
-    .eq("id", escalationId);
+    .eq("id", escalationId)
+    .neq("status", "resolved") // A double click must not message the reporter twice.
+    .select("report_id")
+    .maybeSingle();
   if (error) return { error: error.message, ok: false };
 
   revalidatePath("/admin/escalations");
+
+  if (!reply || !updated) return { error: null, ok: true };
+
+  // The acknowledgement promised a result. RLS above already proved this
+  // caller may resolve the case, so the service role is safe to use here.
+  const contact = await getReporterContact(updated.report_id);
+  if (!contact) return { error: "Resolved, but this report has no phone number to reply to.", ok: true };
+  const sent =
+    contact.channel === "whatsapp"
+      ? await sendWhatsAppMessage(contact.phone, reply)
+      : await sendSmsMessage(contact.phone, reply);
+  await writeAuditEvent({
+    actorType: "user",
+    actorId: (await getSession())?.userId ?? "unknown",
+    action: "escalation_reply_sent",
+    entityType: "escalation",
+    entityId: escalationId,
+    payload: { channel: contact.channel, status: sent.status, error: sent.error },
+  });
+  if (sent.status !== "sent") {
+    return { error: `Resolved, but the reply was not delivered: ${sent.error ?? "unknown error"}`, ok: true };
+  }
   return { error: null, ok: true };
 }
 

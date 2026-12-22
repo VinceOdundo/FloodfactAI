@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatDistanceToNowStrict } from "date-fns";
 import {
   MapPin,
   FileText,
@@ -19,6 +20,7 @@ import { ClassificationBadge } from "@/components/classification-badge";
 import { LiveMap } from "@/components/admin/live-map";
 import { AdminQuickActions } from "@/components/admin/admin-quick-actions";
 import { WhatsAppLogo } from "@/components/brand/whatsapp-logo";
+import { isDemoMode } from "@/lib/config/env";
 import {
   listReports,
   getPilotAreaMapPoints,
@@ -45,9 +47,22 @@ export default async function AdminOverviewPage() {
   const openCases = reports.filter((r) => r.status === "processing" || r.status === "pending").length;
   const totalReports = metrics.reduce((s, m) => s + m.reportsTotal, 0);
   const totalAlerts = metrics.reduce((s, m) => s + m.alertsTotal, 0);
+  const timed = metrics.filter((m) => m.alertsWithin30MinPct !== null && m.alertsTotal > 0);
+  const onTime = timed.length
+    ? Math.round(
+        timed.reduce((s, m) => s + m.alertsWithin30MinPct! * m.alertsTotal, 0) /
+          timed.reduce((s, m) => s + m.alertsTotal, 0)
+      )
+    : null;
 
   return (
     <div className="space-y-6">
+      {isDemoMode() && (
+        <p className="rounded-xl border border-border bg-surface-muted/60 px-4 py-2.5 text-xs font-medium text-foreground/75">
+          Demo data. Nothing on this page describes real conditions in Mukuru.
+        </p>
+      )}
+
       {/* 1. Urgent Action / Escalations Banner (if open cases exist) */}
       {openEscalations.length > 0 && (
         <div className="relative overflow-hidden rounded-2xl border border-verified-border bg-verified-bg/40 p-4 sm:p-5 shadow-xs">
@@ -59,14 +74,14 @@ export default async function AdminOverviewPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-verified">
-                    Action Required · {openEscalations.length} Pending Case
+                    Action Required · {openEscalations.length} Pending {openEscalations.length === 1 ? "Case" : "Cases"}
                   </span>
                 </div>
                 <h3 className="font-serif text-base font-semibold text-foreground mt-0.5">
                   Citizen Rumour / Incident Escalated for Admin Decision
                 </h3>
                 <p className="mt-1 text-xs text-foreground/75 leading-relaxed max-w-2xl">
-                  {openEscalations[0].reason} — Ground telemetry and cross-checks are ready for final broadcast or dismissal.
+                  {openEscalations[0].reason}
                 </p>
               </div>
             </div>
@@ -88,8 +103,8 @@ export default async function AdminOverviewPage() {
         <Card className="flex items-center justify-between p-4 bg-surface shadow-2xs">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-foreground/50">Active Pilot Wards</p>
-            <p className="mt-1.5 text-3xl font-bold font-serif text-brand-600">2</p>
-            <p className="mt-1 text-2xs text-safe font-medium">● Mukuru Reuben & Njenga</p>
+            <p className="mt-1.5 text-3xl font-bold font-serif text-brand-600">{mapPoints.length}</p>
+            <p className="mt-1 text-2xs text-safe font-medium">{mapPoints.map((p) => p.name).join(", ")}</p>
           </div>
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-500/10 text-brand-600">
             <MapPin className="h-6 w-6" />
@@ -111,7 +126,7 @@ export default async function AdminOverviewPage() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-foreground/50">Verified Alerts Sent</p>
             <p className="mt-1.5 text-3xl font-bold font-serif text-safe">{totalAlerts}</p>
-            <p className="mt-1 text-2xs text-safe font-medium">100% on-time delivery</p>
+            <p className="mt-1 text-2xs text-safe font-medium">{onTime === null ? "No delivery data yet" : `${onTime}% within 30 minutes`}</p>
           </div>
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-safe/10 text-safe">
             <ShieldAlert className="h-6 w-6" />
@@ -122,7 +137,7 @@ export default async function AdminOverviewPage() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-foreground/50">Active Under Triage</p>
             <p className="mt-1.5 text-3xl font-bold font-serif text-elevated">{openCases}</p>
-            <p className="mt-1 text-2xs text-elevated font-medium">Sub-second AI pipeline</p>
+            <p className="mt-1 text-2xs text-elevated font-medium">Waiting for a verdict</p>
           </div>
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600">
             <Clock className="h-6 w-6" />
@@ -130,67 +145,40 @@ export default async function AdminOverviewPage() {
         </Card>
       </div>
 
-      {/* 4. Ward Situation Triage Overview (Reuben vs Njenga) */}
+      {/* 4. Ward situation: recorded data only. No rainfall or river tile until there is a live reading to show. */}
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl border border-verified/30 bg-surface p-4 shadow-xs">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="flex h-2.5 w-2.5 rounded-full bg-verified animate-ping" />
-              <h3 className="font-serif font-semibold text-foreground text-sm">Mukuru kwa Reuben</h3>
+        {mapPoints.map((ward) => {
+          const m = metrics.find((row) => row.pilotAreaId === ward.id);
+          return (
+            <div key={ward.id} className="rounded-2xl border border-border bg-surface p-4 shadow-xs">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-serif text-sm font-semibold text-foreground">{ward.name}</h3>
+                {ward.latestClassification ? (
+                  <ClassificationBadge classification={ward.latestClassification} />
+                ) : (
+                  <span className="text-2xs font-semibold text-foreground/50">No verdict yet</span>
+                )}
+              </div>
+              {ward.latestClassification && (
+                <p className="mt-1 text-2xs text-foreground/50">
+                  Verdict on the most recent report
+                  {ward.latestReportAt ? `, ${formatDistanceToNowStrict(new Date(ward.latestReportAt))} ago` : ""}
+                </p>
+              )}
+              <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-border/60 pt-3 text-center text-xs">
+                <WardStat label="Reports" value={m?.reportsTotal ?? 0} />
+                <WardStat label="Ambassadors" value={m?.ambassadorsActive ?? 0} />
+                <WardStat label="Open cases" value={ward.openEscalations} />
+              </dl>
+              <Link
+                href={`/admin/reports?pilotAreaId=${ward.id}`}
+                className="mt-2.5 block text-right text-2xs font-medium text-brand-600 hover:underline"
+              >
+                View ward reports →
+              </Link>
             </div>
-            <span className="rounded-full bg-verified/15 px-2.5 py-0.5 text-2xs font-bold uppercase tracking-wider text-verified">
-              Verified Warning
-            </span>
-          </div>
-          <div className="mt-3 grid grid-cols-3 gap-2 border-t border-border/60 pt-3 text-center text-xs">
-            <div>
-              <p className="text-2xs text-foreground/50 uppercase">Rainfall</p>
-              <p className="font-semibold text-foreground mt-0.5">38.5 mm/hr</p>
-            </div>
-            <div>
-              <p className="text-2xs text-foreground/50 uppercase">Ambassadors</p>
-              <p className="font-semibold text-foreground mt-0.5">3 On-Site</p>
-            </div>
-            <div>
-              <p className="text-2xs text-foreground/50 uppercase">River Status</p>
-              <p className="font-semibold text-verified mt-0.5">+1.4m Breach</p>
-            </div>
-          </div>
-          <div className="mt-2.5 text-2xs text-foreground/60 flex items-center justify-between">
-            <span>Primary Focus: Kanini Road Railway Crossing</span>
-            <Link href="/admin/reports" className="text-brand-600 hover:underline font-medium">View Ward Reports →</Link>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-amber-500/30 bg-surface p-4 shadow-xs">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="flex h-2.5 w-2.5 rounded-full bg-elevated" />
-              <h3 className="font-serif font-semibold text-foreground text-sm">Mukuru kwa Njenga</h3>
-            </div>
-            <span className="rounded-full bg-elevated-bg px-2.5 py-0.5 text-2xs font-bold uppercase tracking-wider text-elevated">
-              Elevated Risk
-            </span>
-          </div>
-          <div className="mt-3 grid grid-cols-3 gap-2 border-t border-border/60 pt-3 text-center text-xs">
-            <div>
-              <p className="text-2xs text-foreground/50 uppercase">Rainfall</p>
-              <p className="font-semibold text-foreground mt-0.5">22.0 mm/hr</p>
-            </div>
-            <div>
-              <p className="text-2xs text-foreground/50 uppercase">Ambassadors</p>
-              <p className="font-semibold text-foreground mt-0.5">3 On-Site</p>
-            </div>
-            <div>
-              <p className="text-2xs text-foreground/50 uppercase">Rumour State</p>
-              <p className="font-semibold text-safe mt-0.5">Debunked</p>
-            </div>
-          </div>
-          <div className="mt-2.5 text-2xs text-foreground/60 flex items-center justify-between">
-            <span>Primary Focus: Simba Cool Drainage Runoff</span>
-            <Link href="/admin/reports" className="text-brand-600 hover:underline font-medium">View Ward Reports →</Link>
-          </div>
-        </div>
+          );
+        })}
       </div>
 
       {/* 5. GIS Map and Live Intake Stream */}
@@ -278,6 +266,15 @@ export default async function AdminOverviewPage() {
           </Card>
         </div>
       </div>
+    </div>
+  );
+}
+
+function WardStat({ label, value }: { label: string; value: number }) {
+  return (
+    <div>
+      <dt className="text-2xs text-foreground/50">{label}</dt>
+      <dd className="mt-0.5 font-semibold text-foreground">{value}</dd>
     </div>
   );
 }

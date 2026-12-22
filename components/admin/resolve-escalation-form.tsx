@@ -11,7 +11,12 @@ export function ResolveEscalationForm({ escalationId }: { escalationId: string }
   );
 
   if (state.ok) {
-    return <p className="text-sm font-medium text-safe">Resolved.</p>;
+    return (
+      <div role="status">
+        <p className="text-sm font-medium text-safe">Resolved.</p>
+        {state.error && <p className="mt-1 text-xs text-verified">{state.error}</p>}
+      </div>
+    );
   }
 
   return (
@@ -21,6 +26,13 @@ export function ResolveEscalationForm({ escalationId }: { escalationId: string }
         name="resolutionNotes"
         required
         placeholder="What did you find? (required before resolving)"
+        rows={2}
+        className="w-full rounded-xl border border-border bg-surface p-2 text-sm focus:border-brand-500 focus:outline-none"
+      />
+      <textarea
+        name="reply"
+        aria-label="Reply to the person who reported this"
+        placeholder="Reply to the reporter (optional). Sent on the channel they used."
         rows={2}
         className="w-full rounded-xl border border-border bg-surface p-2 text-sm focus:border-brand-500 focus:outline-none"
       />

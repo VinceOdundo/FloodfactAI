@@ -211,7 +211,7 @@ export function AlertsFeed({ initialAlerts }: { initialAlerts: PublicAlert[] }) 
               <span>Detection-to-Alert</span>
             </div>
             <p className="mt-1 font-serif text-lg font-semibold text-foreground">{verificationDisplay}</p>
-            <p className="text-xs text-foreground/60">Sub-second AI pipeline</p>
+            <p className="text-xs text-foreground/60">Average across the alerts shown</p>
           </div>
         </div>
       </div>
@@ -604,7 +604,7 @@ export function AlertsFeed({ initialAlerts }: { initialAlerts: PublicAlert[] }) 
               <ExternalLink className="h-4 w-4 text-brand-700" />
             </div>
             <p className="mt-1 text-xs leading-relaxed text-brand-900/70">
-              Submit any WhatsApp voice note, text, or flood observation for instant AI cross-checking.
+              Report a flood or a rumour and we will check it.
             </p>
           </Link>
         </aside>

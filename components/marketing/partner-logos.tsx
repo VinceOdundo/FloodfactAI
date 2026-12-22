@@ -37,7 +37,7 @@ const PARTNERS: Partner[] = [
   {
     name: "Africa's Talking",
     category: "Telecom Gateway",
-    role: "Sub-second SMS delivery across Kenyan networks",
+    role: "SMS across Kenyan networks",
     status: "Live Gateway",
     href: "https://africastalking.com",
     logo: africasTalkingLogo,
