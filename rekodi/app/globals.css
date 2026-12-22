@@ -19,14 +19,21 @@
 
 @layer base {
   html { color-scheme: light; -webkit-text-size-adjust: 100%; }
-  body { @apply bg-paper font-sans text-ink antialiased; }
+  body { overflow-x: clip; @apply bg-paper font-sans text-ink antialiased; }
   h1, h2, h3 { @apply font-semibold tracking-tight text-balance; }
   :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
   mark { background: var(--color-mark); color: inherit; }
   @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 }
 
-@utility wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+@keyframes sweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+/* The marker passes over the quote once, line by line, the way a person would draw it. */
+.marker { animation: sweep .45s cubic-bezier(.4, 0, .3, 1) both; }
+.on-ink :focus-visible { outline-color: #ffe45c; }
+
+@utility wrap { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+@utility display { @apply font-bold leading-[1.02] tracking-[-0.035em] text-balance; }
+@utility rule-top { @apply border-t-2 border-ink; }
 @utility link { @apply text-accent underline decoration-accent/40 underline-offset-[3px] hover:decoration-accent; }
 @utility btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-accent px-5 text-[0.95rem] font-semibold text-white hover:bg-accent-deep disabled:opacity-50; }
 @utility btn-quiet { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-ink/30 bg-paper px-4 text-[0.95rem] font-semibold text-ink hover:border-ink disabled:opacity-50; }

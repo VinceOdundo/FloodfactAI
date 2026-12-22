@@ -19,8 +19,8 @@ export function VerdictLabel({ verdict, large = false }: { verdict: Verdict; lar
 
 export function PageTitle({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <header className="pt-10 pb-8 sm:pt-14">
-      <h1 className="max-w-3xl text-3xl sm:text-[2.6rem] sm:leading-[1.12]">{title}</h1>
+    <header className="pt-12 pb-10 sm:pt-20">
+      <h1 className="display max-w-4xl text-[2.6rem] sm:text-6xl">{title}</h1>
       {children && <div className="mt-4 max-w-2xl text-lg leading-relaxed text-soft">{children}</div>}
     </header>
   );
@@ -40,7 +40,7 @@ export function Quote({ hit, terms = [], children }: { hit: RecordHit; terms?: s
       </blockquote>
       <figcaption className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.95rem] text-soft">
         <span className="basis-full sm:basis-auto">{cite("en", hit)}</span>
-        <Link className="link" href={`/record/${hit.documentId}?page=${hit.page}`}>Read the page</Link>
+        <Link className="link" href={recordLink(hit.documentId, hit.page, hit.quote)}>See the page</Link>
         <a className="link" href={pageLink(hit.url, hit.page)} rel="noopener">Official PDF</a>
         {children}
       </figcaption>
@@ -56,6 +56,10 @@ export function Empty({ title, children }: { title: string; children?: React.Rea
     </div>
   );
 }
+
+/** Opens our copy at the page, with the quote marked on it. */
+export const recordLink = (id: string, page: number | null, quote: string) =>
+  `/record/${id}?page=${page ?? 1}&find=${encodeURIComponent(quote.slice(0, 600))}`;
 
 export const day = (d: Date | string) =>
   new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Nairobi" });

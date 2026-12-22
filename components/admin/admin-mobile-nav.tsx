@@ -1,44 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRef } from "react";
 import { Menu, X } from "lucide-react";
+import { Brand } from "@/components/brand/logo";
 import { SidebarNav } from "./sidebar-nav";
 
-export function AdminMobileNav() {
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [open]);
-
+export function AdminMobileNav({ open }: { open: number }) {
+  const menu = useRef<HTMLDialogElement>(null);
+  const close = () => menu.current?.close();
   return (
-    <div className="sm:hidden">
-      <button
-        type="button"
-        aria-label={open ? "Close menu" : "Open menu"}
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className="flex h-9 w-9 items-center justify-center rounded-md text-foreground/70"
-      >
-        {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-      </button>
-
-      {open && (
-        <div className="fixed inset-0 z-50 flex">
-          <button aria-label="Close menu" className="flex-1 bg-black/60" onClick={() => setOpen(false)} />
-          <div className="w-64 border-l border-border bg-background p-4">
-            <p className="mb-6 font-serif text-sm font-semibold tracking-wide text-sage">FloodFact · Ops</p>
-            <SidebarNav onNavigate={() => setOpen(false)} />
-          </div>
+    <div className="lg:hidden">
+      <button type="button" aria-label="Open menu" onClick={() => menu.current?.showModal()} className="-mr-2.5 flex size-11 items-center justify-center"><Menu className="size-6" /></button>
+      <dialog ref={menu} aria-label="Menu" className="on-dark m-0 ml-auto h-dvh max-h-none w-72 max-w-[85vw] bg-brand-950 p-4 text-cream backdrop:bg-black/60" onClick={(e) => e.target === e.currentTarget && close()}>
+        <div className="mb-5 flex items-center justify-between pl-1">
+          <Brand suffix="Ops" />
+          <button type="button" aria-label="Close menu" onClick={close} className="flex size-11 items-center justify-center"><X className="size-6" /></button>
         </div>
-      )}
+        <SidebarNav open={open} onNavigate={close} />
+      </dialog>
     </div>
   );
 }

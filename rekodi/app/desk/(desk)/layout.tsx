@@ -12,13 +12,13 @@ export default async function DeskLayout({ children }: { children: React.ReactNo
   const open = (await one<{ n: number }>("select count(*)::int as n from rekodi.human_requests where status = 'open'"))!.n;
   return (
     <>
-      <header className="border-b border-line bg-wash">
+      <header className="on-ink bg-ink text-white">
         <div className="wrap flex flex-wrap items-center gap-x-8 py-1.5">
-          <Logo href="/desk" suffix="desk" />
+          <Logo href="/desk" suffix="desk" light />
           <nav aria-label="Desk" className="order-last flex basis-full gap-6 overflow-x-auto sm:order-none sm:basis-auto">
-            <NavLinks links={[["/desk", "Queue"], ["/desk/inbox", open ? `Inbox (${open})` : "Inbox"], ["/desk/archive", "Archive"]]} />
+            <NavLinks links={[["/desk", "Queue"], ["/desk/inbox", open ? `Inbox (${open})` : "Inbox"], ["/desk/archive", "Archive"]]} light />
           </nav>
-          <form action={logout} className="ml-auto flex items-center gap-4 text-[0.95rem]"><span className="hidden text-soft sm:inline">{staff.name}, {staff.role === "senior" ? "senior editor" : staff.role}</span><button className="link min-h-11">Sign out</button></form>
+          <form action={logout} className="ml-auto flex items-center gap-4 text-[0.95rem]"><span className="hidden text-white/80 sm:inline">{staff.name}, {staff.role === "senior" ? "senior editor" : staff.role}</span><button className="min-h-11 underline underline-offset-4">Sign out</button></form>
         </div>
       </header>
       <main className="wrap grow py-8">{children}</main>

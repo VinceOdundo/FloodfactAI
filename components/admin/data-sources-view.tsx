@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Image from "next/image";
 import { CheckCircle2, XCircle, AlertTriangle, HelpCircle, RefreshCw, Activity } from "lucide-react";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import type { DataSourceHealthRow } from "@/lib/data/queries/admin";
 import { cn } from "@/lib/utils";
@@ -17,11 +16,11 @@ const STATUS_ICON: Record<string, typeof CheckCircle2> = {
 };
 
 const LABELS: Record<string, string> = {
-  open_meteo: "Open-Meteo (rainfall)",
-  arcgis_flood_risk: "Esri ArcGIS (flood-risk zones)",
-  river_level: "River gauge (GloFAS / Gauge)",
-  llm_anthropic: "Anthropic Claude (message understanding)",
-  embeddings_voyage: "Voyage AI (rumor similarity)",
+  open_meteo: "Open-Meteo, rain",
+  arcgis_flood_risk: "Esri ArcGIS, flood-risk zones",
+  river_level: "River gauge",
+  llm_anthropic: "Claude, reads messages",
+  embeddings_voyage: "Voyage AI, matches rumours",
   whatsapp: "WhatsApp Cloud API",
   sms_africastalking: "Africa's Talking SMS",
 };
@@ -35,13 +34,8 @@ const SOURCE_LOGOS: Record<string, { src: string; alt: string }> = {
   embeddings_voyage: { src: "/logos/voyage-ai.svg", alt: "Voyage AI logo" },
 };
 
-const STATUS_STYLES: Record<string, string> = {
-  ok: "bg-safe/15 text-safe",
-  degraded: "bg-elevated-bg text-elevated",
-  down: "bg-verified-bg text-verified",
-  error: "bg-verified-bg text-verified",
-  unknown: "bg-surface-muted text-foreground/50",
-};
+const STATUS_TONE: Record<string, string> = { ok: "text-safe", degraded: "text-elevated", down: "text-verified", error: "text-verified" };
+const STATUS_WORD: Record<string, string> = { ok: "Answering", degraded: "Partial", down: "Down", error: "Down", unknown: "Not tested" };
 
 export function DataSourcesView({ initialSources }: { initialSources: DataSourceHealthRow[] }) {
   const [sources, setSources] = useState(initialSources);
@@ -86,17 +80,17 @@ export function DataSourcesView({ initialSources }: { initialSources: DataSource
 
         const errorCount = Object.values(results).filter((v) => v === "error" || v === "down").length;
         if (errorCount > 0) {
-          setStatusMessage(`${Object.keys(results).length} sources probed — ${errorCount} issue(s) found.`);
+          setStatusMessage(`${Object.keys(results).length} sources tested. ${errorCount} not answering.`);
           setHasError(true);
         } else {
-          setStatusMessage(data.note ? `Probes complete. ${data.note}` : `All ${Object.keys(results).length} sources probed — status updated.`);
+          setStatusMessage(data.note ? `Done. ${data.note}` : `All ${Object.keys(results).length} sources tested. status updated.`);
         }
       } else {
-        setStatusMessage("Health check returned an error.");
+        setStatusMessage("The test did not finish.");
         setHasError(true);
       }
     } catch {
-      setStatusMessage("Network error — probes may not have completed.");
+      setStatusMessage("Could not reach the server.");
       setHasError(true);
     } finally {
       setChecking(false);
@@ -108,97 +102,41 @@ export function DataSourcesView({ initialSources }: { initialSources: DataSource
   };
 
   return (
-    <div className="space-y-4">
-      {/* Top Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-3.5">
-        <div className="flex items-center gap-2 text-xs">
-          <Activity className="h-4 w-4 text-brand-600" />
-          <span className="font-semibold text-foreground">Live Telemetry Gateway</span>
-          {statusMessage && (
-            <span className={cn("font-medium", hasError ? "text-verified" : "text-safe")}>
-              · {statusMessage}
-            </span>
-          )}
-        </div>
-        <Button
-          size="sm"
-          onClick={handlePingAll}
-          disabled={checking}
-          className="h-8 gap-1.5 text-xs bg-brand-700 hover:bg-brand-800 text-cream"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${checking ? "animate-spin" : ""}`} />
-          <span>{checking ? "Probing Sources..." : "Run Health Probes"}</span>
+    <div>
+      <div className="mb-4 flex flex-wrap items-center gap-4">
+        <Button onClick={handlePingAll} disabled={checking}>
+          <RefreshCw aria-hidden className={cn("size-4", checking && "animate-spin")} />{checking ? "Testing…" : "Test all sources"}
         </Button>
+        <p role="status" className={cn("text-base", hasError ? "font-medium text-verified" : "text-foreground/80")}>{statusMessage}</p>
       </div>
-
-      <div className="space-y-2">
+      <ul className="border-t border-foreground/25">
         {sources.map((s) => {
           const Icon = STATUS_ICON[s.status] ?? HelpCircle;
-          // Parse JSON error strings from the DB (Anthropic/WhatsApp errors come as JSON)
-          let errorSummary: string | null = null;
-          if (s.lastError) {
-            try {
-              const parsed = JSON.parse(s.lastError);
-              errorSummary = parsed?.error?.message ?? s.lastError;
-            } catch {
-              errorSummary = s.lastError;
-            }
-            // Trim to first sentence for readability
-            if (errorSummary && errorSummary.length > 120) {
-              errorSummary = errorSummary.slice(0, 120) + "…";
-            }
-          }
-
           const logo = SOURCE_LOGOS[s.source];
           return (
-            <Card key={s.source} className="flex items-start justify-between gap-3 p-3.5">
-              <div className="flex items-start gap-3 min-w-0 flex-1">
-                {logo ? (
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border/70 bg-white p-1.5 shadow-2xs">
-                    <Image
-                      src={logo.src}
-                      alt={logo.alt}
-                      width={32}
-                      height={32}
-                      className="max-h-full max-w-full object-contain"
-                    />
-                  </div>
-                ) : (
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border/70 bg-surface-muted text-foreground/50">
-                    <Activity className="h-5 w-5" />
-                  </div>
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-foreground">{LABELS[s.source] ?? s.source}</p>
-                  {errorSummary ? (
-                    <p className="mt-0.5 text-xs text-verified/80 leading-snug">{errorSummary}</p>
-                  ) : (
-                    <p className="text-xs text-foreground/50">
-                      {s.lastSuccessAt
-                        ? `Last success ${new Date(s.lastSuccessAt).toLocaleTimeString()}`
-                        : "No successful check recorded"}
-                    </p>
-                  )}
-                </div>
+            <li key={s.source} className="grid grid-cols-[3rem_1fr] items-center gap-x-4 gap-y-1 border-b border-border py-4 sm:grid-cols-[3rem_1fr_7rem_9rem]">
+              <span className="flex size-12 items-center justify-center rounded-md bg-surface p-2">
+                {logo ? <Image src={logo.src} alt="" width={32} height={32} unoptimized className="max-h-full w-auto object-contain" /> : <Activity aria-hidden className="size-5" />}
+              </span>
+              <div className="min-w-0">
+                <p className="text-lg font-semibold">{LABELS[s.source] ?? s.source}</p>
+                <p className={cn("text-[0.95rem] break-words", s.lastError ? "text-verified" : "text-foreground/75")}>{s.mode !== "live" ? "Using stand-in readings" : s.lastError ? shortError(s.lastError) : s.lastSuccessAt ? `Last answered at ${new Date(s.lastSuccessAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" })}` : "Has not answered yet"}</p>
               </div>
-              <div className="flex shrink-0 items-center gap-2">
-                <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-xs uppercase text-foreground/50 font-medium">
-                  {s.mode}
-                </span>
-                <span
-                  className={cn(
-                    "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold uppercase",
-                    STATUS_STYLES[s.status] ?? STATUS_STYLES.unknown
-                  )}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  {s.status}
-                </span>
-              </div>
-            </Card>
+              <span className="col-start-2 text-foreground/80 sm:col-start-auto">{s.mode === "live" ? "Live" : "Sandbox"}</span>
+              {s.mode === "live" ? (
+                <span className={cn("col-start-2 flex items-center gap-1.5 font-semibold sm:col-start-auto", STATUS_TONE[s.status])}><Icon aria-hidden className="size-4.5" />{STATUS_WORD[s.status] ?? s.status}</span>
+              ) : <span className="hidden sm:block" />}
+            </li>
           );
         })}
-      </div>
+      </ul>
     </div>
   );
+}
+
+/** Some providers return their error as JSON. Show the sentence inside it. */
+function shortError(raw: string): string {
+  let text = raw;
+  try { text = JSON.parse(raw)?.error?.message ?? raw; } catch {}
+  return text.length > 120 ? `${text.slice(0, 120)}…` : text;
 }

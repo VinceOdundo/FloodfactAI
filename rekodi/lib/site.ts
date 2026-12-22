@@ -17,3 +17,6 @@ export const getDoc = async (id: string) => (/^[0-9a-f-]{36}$/.test(id) ? (await
 
 /** The first two are discussed in recent sittings. The third shows what happens when we have nothing. */
 export const EXAMPLES = ["SHA has not paid hospitals", "Kenya has borrowed more money locally", "Je, bunge limepitisha Mswada wa Fedha 2026?"];
+
+export const archiveSize = async () =>
+  (await rows<{ documents: number; pages: number }>("select count(*)::int as documents, coalesce(sum(page_count), 0)::int as pages from rekodi.documents"))[0]!;

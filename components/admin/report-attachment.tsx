@@ -7,16 +7,16 @@ export function ReportAttachment({ mediaRef, src }: { mediaRef: string; src: str
   const label = MEDIA_LABEL[media.type];
 
   return (
-    <figure className="mt-4 rounded-xl border border-border bg-surface-muted/40 p-3">
+    <figure className="mt-5 max-w-2xl">
       {media.type === "image" && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="Photo sent with this report" className="max-h-96 rounded-lg" />
+        <img src={src} alt="Photo sent with this report" className="max-h-96" />
       )}
       {media.type === "audio" && <audio controls preload="none" src={src} className="w-full" />}
-      {media.type === "video" && <video controls preload="none" src={src} className="max-h-96 rounded-lg" />}
-      <figcaption className="mt-2 text-xs text-foreground/60">
+      {media.type === "video" && <video controls preload="none" src={src} className="max-h-96" />}
+      <figcaption className="mt-2 text-sm text-foreground/75">
         {label} from WhatsApp.{" "}
-        <a href={src} target="_blank" rel="noreferrer" className="font-semibold text-brand-600 hover:underline">
+        <a href={src} target="_blank" rel="noreferrer" className="text-link">
           Open in a new tab
         </a>
         . WhatsApp deletes attachments after a limited time, so review it promptly.

@@ -1,75 +1,50 @@
 import Link from "next/link";
-import { Card } from "@/components/ui/card";
-import { ClassificationBadge } from "@/components/classification-badge";
+import { formatDistanceToNowStrict } from "date-fns";
+import { ChevronRight } from "lucide-react";
 import { QuickLogForm } from "@/components/ambassador/quick-log-form";
-import { FieldStatusBar } from "@/components/ambassador/field-status-bar";
-import { getAmbassadorQueue } from "@/lib/data/queries/ambassador";
+import { ClassificationBadge } from "@/components/classification-badge";
 import { getSession } from "@/lib/auth/session";
+import { getAmbassadorQueue } from "@/lib/data/queries/ambassador";
 
-const STATUS_LABEL: Record<string, string> = {
-  pending: "New",
-  processing: "Checking now",
-  classified: "Classified",
-  escalated: "Needs your input",
-  resolved: "Resolved",
-};
+type Report = Awaited<ReturnType<typeof getAmbassadorQueue>>[number];
 
 export default async function AmbassadorQueuePage() {
   const [queue, session] = await Promise.all([getAmbassadorQueue(), getSession()]);
-  const needsAttention = queue.filter((r) => r.status === "escalated");
+  const waiting = queue.filter((r) => r.status === "escalated");
   const rest = queue.filter((r) => r.status !== "escalated");
 
   return (
-    <div className="space-y-5">
-      <FieldStatusBar wardName={session?.pilotAreaName ?? "Mukuru kwa Reuben"} />
-      <QuickLogForm />
-
-      {needsAttention.length > 0 && (
-        <div>
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-elevated">Needs your input</h2>
-          <div className="mt-2 space-y-2">
-            {needsAttention.map((r) => (
-              <ReportCard key={r.id} report={r} />
-            ))}
-          </div>
-        </div>
+    <>
+      <h1 className="text-3xl font-semibold tracking-tight">{session?.pilotAreaName ?? "Your ward"}</h1>
+      <div className="mt-5"><QuickLogForm /></div>
+      {waiting.length > 0 && (
+        <section className="mt-9">
+          <h2 className="text-xl font-semibold">Go and look</h2>
+          <p className="mt-1 text-base text-foreground/80">The system could not decide on {waiting.length === 1 ? "this one" : "these"} without you.</p>
+          <ul className="mt-3 space-y-3">{waiting.map((r) => <li key={r.id} className="border-l-[6px] border-elevated bg-surface px-4"><Row report={r} /></li>)}</ul>
+        </section>
       )}
-
-      <div>
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/50">Recent reports in your area</h2>
-        <div className="mt-2 space-y-2">
-          {rest.map((r) => (
-            <ReportCard key={r.id} report={r} />
-          ))}
-          {rest.length === 0 && <p className="text-sm text-foreground/50">Nothing else right now.</p>}
-        </div>
-      </div>
-    </div>
+      <section className="mt-9">
+        <h2 className="text-xl font-semibold">Recent reports in your area</h2>
+        {rest.length === 0 ? <p className="mt-2 text-base text-foreground/80">Nothing else right now.</p> : (
+          <ul className="mt-3 border-t border-foreground/25">{rest.map((r) => <li key={r.id} className="border-b border-border"><Row report={r} /></li>)}</ul>
+        )}
+      </section>
+    </>
   );
 }
 
-function ReportCard({ report }: { report: Awaited<ReturnType<typeof getAmbassadorQueue>>[number] }) {
+function Row({ report }: { report: Report }) {
   return (
-    <Link href={`/ambassador/cases/${report.id}`} className="block">
-      <Card className="p-4 transition-all hover:border-brand-500/50 hover:shadow-xs active:bg-surface-muted/50">
-        <div className="flex items-center justify-between gap-2">
-          {report.classification ? (
-            <ClassificationBadge classification={report.classification.classification} />
-          ) : (
-            <span className="rounded-full bg-surface-muted px-2 py-0.5 text-2xs font-semibold uppercase text-foreground/60">
-              {STATUS_LABEL[report.status]}
-            </span>
-          )}
-          <span className="text-2xs text-foreground/50">{new Date(report.createdAt).toLocaleTimeString()}</span>
-        </div>
-        <p className="mt-2.5 line-clamp-2 text-sm font-medium leading-relaxed text-foreground">
-          &ldquo;{report.rawText}&rdquo;
-        </p>
-        <div className="mt-3 flex items-center justify-between border-t border-border/50 pt-2 text-2xs text-foreground/50">
-          <span className="capitalize">{report.hazardType.replace(/_/g, " ")}</span>
-          <span className="font-semibold text-brand-600">Review &amp; Log →</span>
-        </div>
-      </Card>
+    <Link href={`/ambassador/cases/${report.id}`} className="flex items-center gap-3 py-4">
+      <span className="min-w-0 flex-1">
+        <span className="line-clamp-3 text-lg leading-snug font-medium">{report.rawText}</span>
+        <span className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-base text-foreground/75">
+          {report.classification && <ClassificationBadge classification={report.classification.classification} />}
+          {formatDistanceToNowStrict(new Date(report.createdAt))} ago
+        </span>
+      </span>
+      <ChevronRight aria-hidden className="size-6 shrink-0 text-foreground/60" />
     </Link>
   );
 }

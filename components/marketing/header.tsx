@@ -1,144 +1,71 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, CloudRain, AlertTriangle, ShieldCheck, PhoneCall, ExternalLink } from "lucide-react";
-import { Logomark } from "@/components/brand/logo";
+import { Menu, Phone, X } from "lucide-react";
+import { Brand } from "@/components/brand/logo";
+import { EMERGENCY } from "@/lib/config/emergency";
 import { cn } from "@/lib/utils";
 
-const NAV_ITEMS = [
-  { href: "/alerts", label: "Verified Alerts", badge: "Live" },
-  { href: "/report", label: "Report a Flood", isAction: true },
-  { href: "/blog", label: "Field Notes & Blog" },
-  { href: "/login", label: "Staff Login" },
+const NAV = [
+  { href: "/alerts", label: "Alerts" },
+  { href: "/#river", label: "River map" },
+  { href: "/#rules", label: "How it decides" },
+  { href: "/blog", label: "Field notes" },
 ];
 
 export function MarketingHeader() {
-  const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const path = usePathname();
+  const menu = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  const isOn = (href: string) => path === href || path.startsWith(`${href}/`);
+
+  useEffect(() => {
+    if (open) menu.current?.showModal();
+    else menu.current?.close();
+  }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-cream-dim/10 bg-brand-900/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        {/* Brand Logo Lockup */}
-        <Link
-          href="/"
-          className="flex items-center gap-2.5 whitespace-nowrap font-serif text-lg font-semibold tracking-tight text-cream"
-        >
-          <Logomark className="h-7 w-7 shrink-0" />
-          <span>
-            FloodFact <span className="text-sage font-sans text-xs uppercase tracking-widest font-bold">AI</span>
-          </span>
-        </Link>
-
-        {/* Live Status Ticker (Desktop) */}
-        <Link
-          href="/alerts"
-          className="hidden md:flex items-center gap-2 rounded-full border border-cream-dim/20 bg-cream/5 px-3 py-1 text-xs text-cream-dim transition-colors hover:border-cream-dim/40 hover:text-cream"
-        >
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-          </span>
-          <span className="font-medium">Mukuru Watch:</span>
-          <span className="text-cream">14.8 mm/h rain · River 1.82m</span>
-        </Link>
-
-        {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-2 text-sm font-medium sm:flex">
-          {NAV_ITEMS.map((item) => {
-            const isActive = pathname === item.href;
-            if (item.isAction) {
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="ml-2 rounded-lg bg-brand-600 px-3.5 py-1.5 text-xs font-semibold text-cream transition-colors hover:bg-brand-500"
-                >
-                  {item.label}
-                </Link>
-              );
-            }
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
-                  isActive
-                    ? "bg-cream/10 text-cream font-semibold"
-                    : "text-cream-dim hover:bg-cream/5 hover:text-cream"
-                )}
-              >
-                {item.label}
-                {item.badge && (
-                  <span className="ml-1.5 rounded-full bg-emerald-500/20 px-1.5 py-0.2 text-[10px] font-bold text-emerald-400">
-                    {item.badge}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
+    <header className="on-dark sticky top-0 z-40 bg-brand-950 text-cream">
+      <div className="wrap flex h-16 items-center justify-between gap-6">
+        <Link href="/" className="flex min-h-11 items-center"><Brand /></Link>
+        <nav aria-label="Main" className="hidden items-center gap-7 md:flex">
+          {NAV.map((n) => (
+            <Link key={n.href} href={n.href} aria-current={isOn(n.href) ? "page" : undefined}
+              className={cn("flex min-h-11 items-center border-b-2 text-[0.95rem] font-medium", isOn(n.href) ? "border-water" : "border-transparent text-cream-dim hover:text-cream")}>
+              {n.label}
+            </Link>
+          ))}
+          <Link href="/report" className="flex min-h-10 items-center rounded-md bg-cream px-4 text-[0.95rem] font-semibold text-brand-950 hover:bg-white">Report a flood</Link>
         </nav>
-
-        {/* Mobile Menu Button */}
-        <button
-          type="button"
-          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-cream hover:bg-cream/10 sm:hidden"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        <button type="button" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)} className="-mr-2.5 flex size-11 items-center justify-center md:hidden">
+          <Menu className="size-6" />
         </button>
       </div>
 
-      {/* Mobile Navigation Drawer */}
-      {mobileOpen && (
-        <div className="border-t border-cream-dim/10 bg-brand-950 p-4 sm:hidden">
-          <Link
-            href="/alerts"
-            onClick={() => setMobileOpen(false)}
-            className="mb-3 flex items-center justify-between rounded-xl border border-cream-dim/15 bg-cream/5 p-3 text-xs text-cream"
-          >
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Mukuru Live Telemetry: 14.8 mm/h</span>
-            </div>
-            <span className="font-semibold text-brand-300">View Alerts →</span>
-          </Link>
-
-          <nav className="flex flex-col gap-1">
-            {NAV_ITEMS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={cn(
-                  "flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                  pathname === item.href
-                    ? "bg-cream/15 text-cream font-semibold"
-                    : "text-cream-dim hover:bg-cream/5 hover:text-cream"
-                )}
-              >
-                <span>{item.label}</span>
-                {item.badge && (
-                  <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs text-emerald-400 font-bold">
-                    {item.badge}
-                  </span>
-                )}
-              </Link>
+      <dialog ref={menu} aria-label="Menu" onClose={() => setOpen(false)}
+        className="on-dark m-0 h-dvh max-h-none w-full max-w-none bg-brand-950 text-cream backdrop:bg-transparent">
+        <div className="flex min-h-full flex-col">
+          <div className="wrap flex h-16 items-center justify-between">
+            <Brand />
+            <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="-mr-2.5 flex size-11 items-center justify-center"><X className="size-6" /></button>
+          </div>
+          <nav aria-label="Menu" className="wrap mt-4 flex flex-col">
+            {[{ href: "/report", label: "Report a flood" }, ...NAV, { href: "/login", label: "Staff sign in" }].map((n) => (
+              <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="display border-b border-cream/15 py-4 text-3xl">{n.label}</Link>
             ))}
           </nav>
-
-          <div className="mt-4 border-t border-cream-dim/10 pt-3 text-xs text-cream-dim flex items-center justify-between">
-            <span>Kenya Red Cross Hotline:</span>
-            <a href="tel:1199" className="font-bold text-cream flex items-center gap-1">
-              <PhoneCall className="h-3 w-3 text-verified" /> 1199
-            </a>
+          <div className="wrap mt-auto pt-8 pb-8">
+            <p className="text-base text-cream-dim">In danger now? Call</p>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {EMERGENCY.slice(0, 3).map((e) => (
+                <a key={e.tel} href={`tel:${e.tel}`} aria-label={`${e.name}, ${e.number}`} className="flex min-h-13 items-center justify-center gap-2 rounded-md border border-cream/40 text-lg font-semibold"><Phone className="size-4" aria-hidden />{e.number}</a>
+              ))}
+            </div>
           </div>
         </div>
-      )}
+      </dialog>
     </header>
   );
 }

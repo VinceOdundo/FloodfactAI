@@ -13,31 +13,32 @@ export function ResolveEscalationForm({ escalationId }: { escalationId: string }
   if (state.ok) {
     return (
       <div role="status">
-        <p className="text-sm font-medium text-safe">Resolved.</p>
-        {state.error && <p className="mt-1 text-xs text-verified">{state.error}</p>}
+        <p className="text-lg font-semibold text-safe">Resolved.</p>
+        {state.error && <p className="mt-1 text-base font-medium text-verified">{state.error}</p>}
       </div>
     );
   }
 
   return (
-    <form action={formAction} className="mt-3 space-y-2">
+    <form action={formAction} className="space-y-3">
       <input type="hidden" name="escalationId" value={escalationId} />
       <textarea
         name="resolutionNotes"
         required
-        placeholder="What did you find? (required before resolving)"
-        rows={2}
-        className="w-full rounded-xl border border-border bg-surface p-2 text-sm focus:border-brand-500 focus:outline-none"
+        aria-label="What did you find?"
+        placeholder="What did you find?"
+        rows={3}
+        className="field"
       />
       <textarea
         name="reply"
         aria-label="Reply to the person who reported this"
         placeholder="Reply to the reporter (optional). Sent on the channel they used."
         rows={2}
-        className="w-full rounded-xl border border-border bg-surface p-2 text-sm focus:border-brand-500 focus:outline-none"
+        className="field"
       />
-      {state.error && <p className="text-xs text-verified">{state.error}</p>}
-      <Button type="submit" size="sm" disabled={pending}>
+      {state.error && <p className="text-base font-medium text-verified">{state.error}</p>}
+      <Button type="submit" disabled={pending}>
         {pending ? "Resolving…" : "Mark resolved"}
       </Button>
     </form>

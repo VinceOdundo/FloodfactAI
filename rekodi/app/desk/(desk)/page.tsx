@@ -26,26 +26,26 @@ export default async function Queue() {
   return (
     <div className="grid gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
       <section>
-        <h1 className="text-2xl">Claims waiting</h1>
+        <h1 className="text-3xl font-bold">Claims waiting</h1>
         <p className="mt-1 mb-4 text-soft">Widely forwarded first, then by how many people asked.</p>
         {claims.length === 0 ? <Empty title="Nothing waiting">New claims from WhatsApp and the website appear here.</Empty> : (
           <ul>{claims.map((c) => (
             <li key={c.id} className="border-t border-line"><Link href={`/desk/claims/${c.id}`} className="group block py-4">
-              <span className="line-clamp-3 text-lg leading-snug group-hover:underline">{c.text}</span>
-              <span className="mt-1 block text-[0.95rem] text-soft">{c.submissions} {c.submissions === 1 ? "person" : "people"}, first seen {day(c.first_seen_at)}{c.viral && <strong className="text-ink">, forwarded many times</strong>}{c.pictures > 0 && ", with media"}</span>
+              <span className="line-clamp-3 text-xl leading-snug font-semibold group-hover:underline">{c.text}</span>
+              <span className="mt-1 block text-[0.95rem] text-soft">{c.submissions} {c.submissions === 1 ? "person" : "people"}, first seen {day(c.first_seen_at)}{c.viral && <>, <mark className="px-1 font-semibold text-ink">forwarded many times</mark></>}{c.pictures > 0 && ", with media"}</span>
             </Link></li>
           ))}</ul>
         )}
       </section>
       <section>
-        <h2 className="text-2xl">Being checked</h2>
+        <h2 className="text-3xl font-bold">Being checked</h2>
         <ul className="mt-4">{drafts.map((d) => (
           <li key={d.id} className="border-t border-line"><Link href={`/desk/checks/${d.id}`} className="group block py-4">
             <span className="line-clamp-2 font-medium group-hover:underline">{d.claim_text}</span>
             <span className="mt-1 block text-[0.95rem] text-soft">
               {d.live && "Correction. "}{d.verdict ? `${VERDICT[d.verdict].en}, by ` : "By "}{d.author}.{" "}
-              {d.blockers.length === 0 ? <strong className="text-ink">Ready to publish</strong>
-                : approvalsOnly(d) ? (staff.role !== "checker" && d.author_id !== staff.id && !d.reviewed ? <strong className="text-ink">Needs your review</strong> : "Waiting for reviews")
+              {d.blockers.length === 0 ? <mark className="px-1 font-semibold text-ink">Ready to publish</mark>
+                : approvalsOnly(d) ? (staff.role !== "checker" && d.author_id !== staff.id && !d.reviewed ? <mark className="px-1 font-semibold text-ink">Needs your review</mark> : "Waiting for reviews")
                 : BLOCKER[d.blockers[0]!]}
             </span></Link></li>
         ))}{drafts.length === 0 && <li className="text-soft">No checks in progress.</li>}</ul>

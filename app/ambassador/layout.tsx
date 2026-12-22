@@ -1,33 +1,31 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth/session";
-import { signOut } from "@/lib/actions/auth";
+import { OfflineNotice } from "@/components/ambassador/connection";
 import { RegisterServiceWorker } from "@/components/ambassador/register-service-worker";
-import { Logomark } from "@/components/brand/logo";
+import { Brand } from "@/components/brand/logo";
+import { signOut } from "@/lib/actions/auth";
+import { getSession } from "@/lib/auth/session";
+import { isDemoMode } from "@/lib/config/env";
 
 export default async function AmbassadorLayout({ children }: { children: ReactNode }) {
   const session = await getSession();
-  if (!session || session.role !== "ambassador") {
-    redirect("/login");
-  }
+  if (!session || session.role !== "ambassador") redirect("/login");
 
   return (
-    <div className="min-h-screen bg-surface-muted">
+    <div className="min-h-screen bg-background">
       <RegisterServiceWorker />
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-surface px-4 py-3">
-        <div>
-          <Link href="/ambassador" className="flex items-center gap-2 font-serif text-base font-semibold text-brand-700">
-            <Logomark className="h-7 w-7 shrink-0" />
-            FloodFact AI
-          </Link>
-          <p className="text-xs text-foreground/50">{session.pilotAreaName}</p>
+      <header className="on-dark sticky top-0 z-10 bg-brand-950 text-cream">
+        <div className="mx-auto flex h-14 max-w-lg items-center justify-between px-4">
+          <Link href="/ambassador" className="flex min-h-11 items-center"><Brand /></Link>
+          <form action={signOut}><button className="min-h-11 text-base text-cream-dim hover:text-cream hover:underline">Sign out</button></form>
         </div>
-        <form action={signOut}>
-          <button className="text-sm text-foreground/50">Sign out</button>
-        </form>
+        <OfflineNotice />
       </header>
-      <main className="mx-auto max-w-md px-4 py-4 pb-24">{children}</main>
+      <main className="mx-auto max-w-lg px-4 pt-6 pb-20">
+        {isDemoMode() && <p className="mb-5 text-base text-foreground/80"><strong>Sample data.</strong> Nothing here describes real conditions.</p>}
+        {children}
+      </main>
     </div>
   );
 }

@@ -12,19 +12,19 @@ export function CreateAmbassadorForm({ pilotAreas }: { pilotAreas: PilotAreaOpti
 
   if (state.ok) {
     return (
-      <div className="rounded-xl border border-safe/30 bg-safe/10 p-4 text-sm">
+      <div className="border-l-[6px] border-safe bg-surface p-5 text-base">
         <p className="font-medium text-safe">Ambassador account created.</p>
         <p className="mt-2 text-foreground/70">
-          Share these sign-in details once — they won&apos;t be shown again. The ambassador should
-          change the password after first login at <span className="font-mono">/login</span>.
+          Share these sign-in details now. They will not be shown again. The ambassador should
+          change the password after signing in at <span className="font-mono">/login</span>.
         </p>
-        <dl className="mt-2 space-y-1 font-mono text-xs">
+        <dl className="mt-2 space-y-1 font-mono text-base">
           <div>
-            <dt className="inline text-foreground/50">email: </dt>
+            <dt className="inline text-foreground/75">email: </dt>
             <dd className="inline">{state.email}</dd>
           </div>
           <div>
-            <dt className="inline text-foreground/50">password: </dt>
+            <dt className="inline text-foreground/75">password: </dt>
             <dd className="inline">{state.tempPassword}</dd>
           </div>
         </dl>
@@ -33,20 +33,20 @@ export function CreateAmbassadorForm({ pilotAreas }: { pilotAreas: PilotAreaOpti
   }
 
   return (
-    <form action={formAction} className="space-y-3 rounded-xl border border-border bg-surface p-4">
+    <form action={formAction} className="space-y-4">
       <div>
-        <label className="text-xs font-medium text-foreground/60" htmlFor="fullName">
+        <label className="text-base font-semibold" htmlFor="fullName">
           Full name
         </label>
         <input
           id="fullName"
           name="fullName"
           required
-          className="mt-1 w-full rounded-lg border border-border bg-background p-2 text-sm focus:border-brand-500 focus:outline-none"
+          className="mt-1 field"
         />
       </div>
       <div>
-        <label className="text-xs font-medium text-foreground/60" htmlFor="phoneE164">
+        <label className="text-base font-semibold" htmlFor="phoneE164">
           Phone number
         </label>
         <input
@@ -55,18 +55,18 @@ export function CreateAmbassadorForm({ pilotAreas }: { pilotAreas: PilotAreaOpti
           type="tel"
           placeholder="+254712345678"
           required
-          className="mt-1 w-full rounded-lg border border-border bg-background p-2 text-sm focus:border-brand-500 focus:outline-none"
+          className="mt-1 field"
         />
       </div>
       <div>
-        <label className="text-xs font-medium text-foreground/60" htmlFor="pilotAreaId">
-          Pilot area
+        <label className="text-base font-semibold" htmlFor="pilotAreaId">
+          Ward
         </label>
         <select
           id="pilotAreaId"
           name="pilotAreaId"
           required
-          className="mt-1 w-full rounded-lg border border-border bg-background p-2 text-sm focus:border-brand-500 focus:outline-none"
+          className="mt-1 field"
         >
           {pilotAreas.map((area) => (
             <option key={area.id} value={area.id}>
@@ -75,8 +75,8 @@ export function CreateAmbassadorForm({ pilotAreas }: { pilotAreas: PilotAreaOpti
           ))}
         </select>
       </div>
-      {state.error && <p className="text-xs text-verified">{state.error}</p>}
-      <Button type="submit" size="sm" disabled={pending}>
+      {state.error && <p className="text-base font-medium text-verified">{state.error}</p>}
+      <Button type="submit" disabled={pending}>
         {pending ? "Creating…" : "Add ambassador"}
       </Button>
     </form>

@@ -51,11 +51,11 @@ export function Chat({ examples, tall = false }: { examples: string[]; tall?: bo
   }
 
   return (
-    <section aria-label="Check a claim" className={`flex flex-col overflow-hidden rounded-lg border border-ink/25 bg-paper ${tall ? "h-[min(44rem,calc(100dvh-13rem))] min-h-[26rem]" : "h-[31rem]"}`}>
-      <div ref={panel} className="grow space-y-4 overflow-y-auto bg-wash p-4 sm:p-5" aria-live="polite">
+    <section aria-label="Check a claim" className={`flex flex-col overflow-hidden rounded-lg border-2 border-ink bg-paper ${tall ? "h-[min(46rem,calc(100dvh-13rem))] min-h-[26rem]" : "h-[27rem]"}`}>
+      <div ref={panel} className="grow space-y-4 overflow-y-auto p-4 sm:p-5" aria-live="polite">
         {log.length === 0 && (
-          <div className="flex h-full flex-col sm:justify-end">
-            <p className="text-lg font-semibold">What did you see or hear?</p>
+          <div className="flex h-full flex-col">
+            <p className="text-2xl font-bold tracking-tight">What did you see or hear?</p>
             <p className="mt-1 text-soft">Paste the message, or add a screenshot, voice note or video.</p>
             <ul className="mt-5 space-y-2">
               {examples.map((e) => (
@@ -80,7 +80,7 @@ export function Chat({ examples, tall = false }: { examples: string[]; tall?: bo
         {busy && <p className="text-soft">Looking in the record…</p>}
         {error && <p role="alert" className="font-medium text-stop">{error}</p>}
       </div>
-      <form onSubmit={(e) => { e.preventDefault(); if (text.trim() || file) void send({ text: text.trim(), file }); }} className="border-t border-ink/25 p-2.5">
+      <form onSubmit={(e) => { e.preventDefault(); if (text.trim() || file) void send({ text: text.trim(), file }); }} className="border-t-2 border-ink p-2.5">
         {file && (
           <p className="mb-2 flex items-center justify-between gap-3 rounded-md bg-wash pl-3 text-[0.95rem]">
             <span className="truncate">{file.name}</span>

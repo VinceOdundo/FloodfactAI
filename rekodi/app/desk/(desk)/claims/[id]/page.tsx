@@ -23,7 +23,7 @@ export default async function Claim({ params }: PageProps<"/desk/claims/[id]">) 
   return (
     <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
       <div>
-        <h1 className="text-2xl leading-snug">{claim.text}</h1>
+        <h1 className="text-3xl leading-tight font-bold">{claim.text}</h1>
         <p className="mt-2 text-soft">{claim.submissions} {claim.submissions === 1 ? "person" : "people"}, first seen {day(claim.first_seen_at)}{claim.viral && ", forwarded many times"}</p>
         {claim.status === "declined" && <p className="mt-4 rounded-md bg-wash p-4">Declined: {claim.decline_reason}</p>}
         <DeskMedia items={media} />

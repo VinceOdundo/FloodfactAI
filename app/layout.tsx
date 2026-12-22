@@ -17,21 +17,21 @@ const geistMono = Geist_Mono({
 const sourceSerif = Source_Serif_4({
   variable: "--font-source-serif",
   subsets: ["latin"],
-  weight: ["500", "600"],
+  axes: ["opsz"],
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   title: {
-    default: "FloodFact AI — Flood Early Warning & Rumour Verification",
+    default: "FloodFact AI: flood warnings and rumour checks for Mukuru",
     template: "%s · FloodFact AI",
   },
   description:
-    "Community-centered flood early warning and WhatsApp rumour verification for Nairobi's informal settlements. Phase 1 pilot: Mukuru.",
+    "Flood warnings and WhatsApp rumour checks for Mukuru, Nairobi. Every answer shows the evidence behind it.",
   openGraph: {
     title: "FloodFact AI",
     description:
-      "Evidence-based flood alerts and rumour verification for Kibera, Mathare and Mukuru — powered by AI, trusted through people.",
+      "Send a flood report or a rumour. It is checked against rain, mapped risk and people on the ground in Mukuru, Nairobi.",
     type: "website",
   },
   icons: {
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c5a5e",
+  themeColor: "#081d1a",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

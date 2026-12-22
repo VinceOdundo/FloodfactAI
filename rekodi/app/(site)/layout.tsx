@@ -20,10 +20,10 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         </div>
       </header>
       <main id="main" className="wrap grow pb-20">{children}</main>
-      <footer className="border-t border-line bg-wash">
-        <div className="wrap flex flex-col gap-6 py-10 text-[0.95rem] text-soft sm:flex-row sm:justify-between">
-          <p className="max-w-sm">Rekodi does not back any party or candidate. We check claims from all sides by the same rules.</p>
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-10 gap-y-1 [&_a]:flex [&_a]:min-h-9 [&_a]:items-center [&_a:hover]:text-ink [&_a:hover]:underline">
+      <footer className="on-ink bg-ink text-white">
+        <div className="wrap flex flex-col gap-10 py-14 sm:flex-row sm:justify-between">
+          <p className="max-w-md text-2xl leading-snug font-semibold tracking-tight">Rekodi does not back any party or candidate. We check claims from all sides by the same rules.</p>
+          <nav aria-label="Footer" className="grid grid-cols-2 content-start gap-x-10 text-white/80 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a:hover]:text-white [&_a:hover]:underline">
             <Link href="/corrections">Corrections</Link>
             <Link href="/neutrality">Neutrality report</Link>
             <Link href="/privacy">Privacy</Link>

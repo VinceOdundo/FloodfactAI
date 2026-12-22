@@ -1,23 +1,13 @@
 import { LiveMap } from "@/components/admin/live-map";
-import { getPilotAreaMapPoints, getHistoricalFloodEvents } from "@/lib/data/queries/admin";
+import { PageHead } from "@/components/admin/page-head";
+import { getHistoricalFloodEvents, getPilotAreaMapPoints } from "@/lib/data/queries/admin";
 
 export default async function AdminMapPage() {
-  const [points, historicalEvents] = await Promise.all([getPilotAreaMapPoints(true), getHistoricalFloodEvents()]);
-  const active = points.filter((p) => p.isActivePilot);
-  const reference = points.filter((p) => !p.isActivePilot);
-
+  const [points, events] = await Promise.all([getPilotAreaMapPoints(true), getHistoricalFloodEvents()]);
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-lg font-semibold text-foreground">GIS Map</h1>
-        <p className="mt-1 text-sm text-foreground/60">
-          {active.length} active pilot boundar{active.length === 1 ? "y" : "ies"} · {reference.length} reference
-          area{reference.length === 1 ? "" : "s"} · {historicalEvents.length} historical incident
-          {historicalEvents.length === 1 ? "" : "s"}: real boundary polygons from the GIS layer, not
-          illustrative pins.
-        </p>
-      </div>
-      <LiveMap points={points} historicalEvents={historicalEvents} />
-    </div>
+    <>
+      <PageHead title="Map">Pilot wards coloured by their latest verdict. Grey areas are for reference and are not part of the pilot.</PageHead>
+      <div className="isolate -mx-4 h-[calc(100svh-15rem)] min-h-[28rem] overflow-hidden border-y border-border sm:mx-0 sm:border-x"><LiveMap points={points} historicalEvents={events} /></div>
+    </>
   );
 }

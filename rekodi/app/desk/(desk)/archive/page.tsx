@@ -14,7 +14,7 @@ export default async function Archive() {
   return (
     <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
       <section>
-        <h1 className="text-2xl">Sources</h1>
+        <h1 className="text-3xl font-bold">Sources</h1>
         <p className="mt-1 mb-4 text-soft">Hansard is collected automatically. Add other documents one at a time.</p>
         <ul>{list.map((s) => (
           <li key={s.id} className="border-t border-line py-4"><p className="font-semibold">{s.publisher}</p><p className="mt-1 text-soft">{s.proves}</p>

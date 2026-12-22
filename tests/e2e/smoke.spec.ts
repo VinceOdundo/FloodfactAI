@@ -38,6 +38,32 @@ test.describe("public site", () => {
   });
 });
 
+test.describe("public site on a small phone", () => {
+  test.use({ viewport: { width: 360, height: 740 } });
+  test("every page fits, with no console errors", async ({ page }) => {
+    const problems: string[] = [];
+    page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
+    page.on("pageerror", (e) => problems.push(e.message));
+    for (const path of ["/", "/alerts", "/report", "/blog", "/blog/flood-safety-basics", "/login"]) {
+      expect((await page.goto(path))!.status(), path).toBe(200);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(360);
+    }
+    expect(problems).toEqual([]);
+  });
+});
+
+test("the river slider and the rules on the home page answer to the visitor", async ({ page }) => {
+  await page.goto("/");
+  const near = page.locator("#river [aria-live] >> nth=0");
+  const before = await near.textContent();
+  await page.getByLabel(/distance from the river/i).fill("100");
+  await expect(near).not.toHaveText(before!);
+  await page.getByRole("button", { name: "Everyone is forwarding it" }).click();
+  await expect(page.locator("#rules").getByText("Elevated risk", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "A real flood" }).click();
+  await expect(page.locator("#rules").getByText("Verified warning", { exact: true })).toBeVisible();
+});
+
 test.describe("admin mission control (demo mode)", () => {
   test("full admin walkthrough", async ({ page }, testInfo) => {
     test.setTimeout(60000);

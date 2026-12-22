@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Map as LeafletMap, GeoJSON as LeafletGeoJSON, Marker as LeafletMarker } from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { Layers } from "lucide-react";
 import type { PilotAreaMapPoint, HistoricalEventPoint } from "@/lib/data/queries/admin";
 
 // Esri's "Light Gray Canvas" basemap: free, keyless (no usage requiring an
@@ -183,22 +182,18 @@ export function LiveMap({
   }, [points, historicalEvents, showHistorical, mapReady]);
 
   return (
-    <div className="relative">
-      <div ref={containerRef} className={compact ? "h-full min-h-[420px] w-full rounded-xl border border-border" : "h-full min-h-[600px] w-full rounded-xl border border-border"} />
+    <div className="relative h-full">
+      <div ref={containerRef} className={compact ? "h-full w-full" : "h-full w-full"} />
       {!compact && (
-        <div className="absolute bottom-4 left-4 z-[1000] rounded-lg border border-border bg-surface/95 p-3 text-xs shadow-md backdrop-blur">
-          <p className="mb-2 flex items-center gap-1.5 font-semibold uppercase tracking-wide text-foreground/60">
-            <Layers className="h-3.5 w-3.5" />
-            Legend
-          </p>
-          <LegendRow color="#b91c1c" label="Verified Warning" />
-          <LegendRow color="#b45309" label="Elevated Risk" />
-          <LegendRow color="#475569" label="False Information" />
-          <LegendRow color="#0c5a5e" label="Active pilot, no reports" />
-          <LegendRow color="#64748b" label="Reference area (historical context)" />
-          <label className="mt-2.5 flex cursor-pointer items-center gap-2 border-t border-border pt-2.5 text-foreground/70">
-            <input type="checkbox" checked={showHistorical} onChange={(e) => setShowHistorical(e.target.checked)} className="h-3.5 w-3.5" />
-            Historical incidents ({historicalEvents.length})
+        <div className="absolute bottom-4 left-4 z-[1000] border border-border bg-surface p-3.5 text-sm">
+          <LegendRow color="#b91c1c" label="Verified warning" />
+          <LegendRow color="#b45309" label="Elevated risk" />
+          <LegendRow color="#475569" label="False information" />
+          <LegendRow color="#0c5a5e" label="No reports yet" />
+          <LegendRow color="#64748b" label="Reference area" />
+          <label className="mt-2.5 flex cursor-pointer items-center gap-2 border-t border-border pt-2.5 text-foreground/85">
+            <input type="checkbox" checked={showHistorical} onChange={(e) => setShowHistorical(e.target.checked)} className="size-4.5 accent-brand-700" />
+            Past floods ({historicalEvents.length})
           </label>
         </div>
       )}
@@ -208,7 +203,7 @@ export function LiveMap({
 
 function LegendRow({ color, label }: { color: string; label: string }) {
   return (
-    <div className="flex items-center gap-2 py-0.5 text-foreground/70">
+    <div className="flex items-center gap-2 py-0.5 text-foreground/85">
       <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: color }} />
       {label}
     </div>

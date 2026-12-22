@@ -22,7 +22,7 @@ export default async function Inbox() {
      where r.status = 'open' order by can_reply desc, r.created_at limit 50`);
   return (
     <>
-      <h1 className="text-2xl">People waiting for a person</h1>
+      <h1 className="text-3xl font-bold">People waiting for a person</h1>
       <p className="mt-1 mb-6 text-soft">You never see who they are. WhatsApp lets us reply for 24 hours after their last message.</p>
       {list.length === 0 && <Empty title="Nobody is waiting" />}
       <ul>{list.map((r) => (

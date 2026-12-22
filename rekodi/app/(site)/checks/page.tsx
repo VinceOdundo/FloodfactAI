@@ -20,9 +20,9 @@ export default async function Checks({ searchParams }: PageProps<"/checks">) {
           <Link className="link" href={q ? `/record?q=${encodeURIComponent(q)}` : "/try"}>{q ? "Search the official record instead" : "Send us a claim to check"}</Link>
         </Empty>
       ) : (
-        <ul className="border-b border-line">
+        <ul className="rule-top border-b border-b-line">
           {checks.map((c) => (
-            <li key={c.check_id} className="border-t border-line">
+            <li key={c.check_id} className="border-b border-line last:border-0">
               <Link href={`/checks/${c.slug}`} className="group grid gap-2 py-6 sm:grid-cols-[13rem_1fr_7rem] sm:gap-6">
                 <VerdictLabel verdict={c.verdict} />
                 <span><span className="block text-xl leading-snug font-semibold group-hover:underline">{c.claim_text}</span><span className="mt-2 block text-soft">{c.summary_en}</span></span>

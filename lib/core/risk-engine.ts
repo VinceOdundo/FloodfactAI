@@ -330,10 +330,18 @@ function explainSignals(signals: WeightedSignal[]): string[] {
   return signals.filter((s) => s.value !== null).map((s) => s.describe(s.value!));
 }
 
+const SOURCE_NAMES: Record<string, string> = {
+  rainfall: "Rainfall",
+  riskZone: "Flood-risk zone",
+  historical: "Past flooding here",
+  corroboration: "Other nearby reports",
+  ambassador: "Conditions on the ground",
+};
+
 function describeAvailability(sources: Record<string, EvidenceItem | undefined>): string[] {
   return Object.entries(sources)
     .filter(([, e]) => !ok(e))
-    .map(([label]) => `${label} data was unavailable at verification time.`);
+    .map(([key]) => `${SOURCE_NAMES[key] ?? key} could not be checked.`);
 }
 
 function clamp(v: number, min: number, max: number): number {

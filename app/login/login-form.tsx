@@ -10,9 +10,9 @@ export function LoginForm() {
   });
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} className="space-y-5">
       <div>
-        <label htmlFor="email" className="block text-sm font-medium">
+        <label htmlFor="email" className="block text-base font-semibold">
           Email
         </label>
         <input
@@ -20,11 +20,11 @@ export function LoginForm() {
           name="email"
           type="email"
           required
-          className="mt-1.5 w-full rounded-xl border border-border bg-surface p-2.5 text-sm focus:border-brand-500 focus:outline-none"
+          className="field mt-2"
         />
       </div>
       <div>
-        <label htmlFor="password" className="block text-sm font-medium">
+        <label htmlFor="password" className="block text-base font-semibold">
           Password
         </label>
         <input
@@ -32,11 +32,11 @@ export function LoginForm() {
           name="password"
           type="password"
           required
-          className="mt-1.5 w-full rounded-xl border border-border bg-surface p-2.5 text-sm focus:border-brand-500 focus:outline-none"
+          className="field mt-2"
         />
       </div>
       {state.error && (
-        <p role="alert" className="rounded-lg border border-verified/25 bg-verified-bg px-3 py-2.5 text-sm text-verified">
+        <p role="alert" className="border-l-4 border-verified bg-verified-bg px-4 py-3 text-base">
           {state.error}
         </p>
       )}

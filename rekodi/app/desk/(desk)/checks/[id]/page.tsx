@@ -40,7 +40,7 @@ export default async function EditCheck({ params, searchParams }: PageProps<"/de
   return (
     <div className="grid gap-12 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
       <div>
-        <h1 className="text-2xl leading-snug">{c.claim_text}</h1>
+        <h1 className="text-3xl leading-tight font-bold">{c.claim_text}</h1>
         <p className="mt-2 text-soft">Version {c.revision}, by {c.author}{live && <>. <Link className="link" href={`/checks/${c.slug}`}>Live on the website</Link></>}{c.published !== null && !live && ". An earlier version is live"}</p>
 
         {/* A new key after each save reloads the fields with what is stored. */}

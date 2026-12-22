@@ -20,6 +20,7 @@ It sits in the FloodFact repository but shares nothing with it: separate databas
 These are triggers in `db/migrations/0001_init.sql`, so an application bug cannot break them:
 
 - A quote must appear word for word on the archived page it cites.
+- A citation opens our copy of the official page as printed, with the quoted words marked on it (`lib/page-view.ts`). If a file cannot be drawn, the page shows its text.
 - Publishing needs a verified primary source and two editors who are not the author. High-impact checks also need a senior editor.
 - Any edit to a check or its evidence cancels earlier approvals.
 - Published versions, archived pages and the audit log cannot be changed or deleted. A correction is a new version with an explanation.

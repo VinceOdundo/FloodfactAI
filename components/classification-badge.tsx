@@ -1,17 +1,20 @@
+import { CircleSlash, Eye, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ClassificationLabel } from "@/lib/data/queries/admin";
 
-const STYLES: Record<ClassificationLabel, { label: string; className: string }> = {
-  verified_warning: { label: "Verified Warning", className: "bg-verified-bg text-verified" },
-  elevated_risk: { label: "Elevated Risk", className: "bg-elevated-bg text-elevated" },
-  false_information: { label: "False Information", className: "bg-false-info-bg text-false-info" },
+const STYLES: Record<ClassificationLabel, { label: string; icon: typeof Eye; className: string }> = {
+  verified_warning: { label: "Verified Warning", icon: TriangleAlert, className: "text-verified" },
+  elevated_risk: { label: "Elevated Risk", icon: Eye, className: "text-elevated" },
+  false_information: { label: "False Information", icon: CircleSlash, className: "text-false-info" },
 };
 
+/** Icon, word and colour together, so the verdict never depends on colour alone. */
 export function ClassificationBadge({ classification, className }: { classification: ClassificationLabel; className?: string }) {
-  const style = STYLES[classification];
+  const { label, icon: Icon, className: tone } = STYLES[classification];
   return (
-    <span className={cn("inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold", style.className, className)}>
-      {style.label}
+    <span className={cn("inline-flex items-center gap-1.5 text-[0.95rem] font-semibold whitespace-nowrap", tone, className)}>
+      <Icon aria-hidden className="size-4.5 shrink-0" strokeWidth={2.25} />
+      {label}
     </span>
   );
 }

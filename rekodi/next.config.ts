@@ -17,7 +17,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   // This app sits inside the FloodFact repository but shares nothing with it.
   turbopack: { root: import.meta.dirname },
-  serverExternalPackages: ["pg", "sharp"],
+  serverExternalPackages: ["pg", "sharp", "@napi-rs/canvas"],
   async headers() {
     return [
       {

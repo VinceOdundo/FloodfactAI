@@ -2,54 +2,31 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, FileText, TriangleAlert, BarChart3, Map as MapIcon, Database, Users } from "lucide-react";
+import { BarChart3, Database, FileText, LayoutDashboard, Map as MapIcon, TriangleAlert, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export const ADMIN_NAV = [
+const NAV = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
+  { href: "/admin/escalations", label: "Needs a person", icon: TriangleAlert, count: true },
   { href: "/admin/reports", label: "Reports", icon: FileText },
-  { href: "/admin/escalations", label: "Escalations", icon: TriangleAlert, badge: "1" },
-  { href: "/admin/metrics", label: "Pilot Metrics", icon: BarChart3 },
-  { href: "/admin/map", label: "GIS Map", icon: MapIcon },
-  { href: "/admin/sources", label: "Data Sources", icon: Database, live: true },
+  { href: "/admin/map", label: "Map", icon: MapIcon },
+  { href: "/admin/metrics", label: "Pilot results", icon: BarChart3 },
   { href: "/admin/ambassadors", label: "Ambassadors", icon: Users },
+  { href: "/admin/sources", label: "Data sources", icon: Database },
 ];
 
-export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
-  const pathname = usePathname();
-
+export function SidebarNav({ open, onNavigate }: { open: number; onNavigate?: () => void }) {
+  const path = usePathname();
   return (
-    <nav className="space-y-1">
-      {ADMIN_NAV.map((item) => {
-        const active = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
-        const Icon = item.icon;
+    <nav aria-label="Staff" className="space-y-0.5">
+      {NAV.map(({ href, label, icon: Icon, count }) => {
+        const on = href === "/admin" ? path === href : path.startsWith(href);
         return (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={onNavigate}
-            className={cn(
-              "flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-medium transition-all duration-150",
-              active
-                ? "bg-brand-700 font-semibold text-cream shadow-2xs"
-                : "text-foreground/70 hover:bg-surface-muted hover:text-foreground"
-            )}
-          >
-            <div className="flex items-center gap-2.5">
-              <Icon className="h-4 w-4 shrink-0" />
-              <span>{item.label}</span>
-            </div>
-            {item.badge && (
-              <span className={cn(
-                "rounded-full px-1.5 py-0.5 text-2xs font-bold leading-none",
-                active ? "bg-cream text-brand-800" : "bg-verified/15 text-verified"
-              )}>
-                {item.badge}
-              </span>
-            )}
-            {item.live && !item.badge && (
-              <span className="flex h-1.5 w-1.5 rounded-full bg-safe" />
-            )}
+          <Link key={href} href={href} onClick={onNavigate} aria-current={on ? "page" : undefined}
+            className={cn("flex min-h-11 items-center gap-3 rounded-md px-3 text-[0.95rem] font-medium", on ? "bg-cream text-brand-950" : "text-cream-dim hover:bg-cream/10 hover:text-cream")}>
+            <Icon aria-hidden className="size-4.5 shrink-0" />
+            {label}
+            {count && open > 0 && <span className={cn("ml-auto rounded px-1.5 text-sm font-semibold tabular-nums", on ? "bg-verified text-white" : "bg-[#f3d27a] text-brand-950")}>{open}</span>}
           </Link>
         );
       })}

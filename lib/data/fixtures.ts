@@ -6,8 +6,16 @@
  * when a real project is configured.
  */
 
-// Coordinates mirror supabase/seed.sql exactly (same ST_GeogFromText values)
-// so DEMO_MODE tells the same geographic story as a seeded production DB.
+import wards from "@/lib/geo/ward-boundaries.json";
+
+// The three Mukuru wards use their real OpenStreetMap boundaries, the same ones
+// supabase/migrations/20260902000100_real_pilot_area_boundaries.sql installs.
+const ring = (slug: keyof typeof wards) => wards[slug] as [number, number][];
+const centre = (slug: keyof typeof wards): [number, number] => {
+  const xs = ring(slug).map((p) => p[0]), ys = ring(slug).map((p) => p[1]);
+  return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+};
+
 export const FIXTURE_PILOT_AREAS = [
   {
     id: "10000000-0000-0000-0000-000000000001",
@@ -15,10 +23,8 @@ export const FIXTURE_PILOT_AREAS = [
     name: "Mukuru kwa Reuben",
     isActivePilot: true,
     populationEstimate: 65000,
-    centroid: [36.8676, -1.3086] as [number, number],
-    boundary: [
-      [36.8636, -1.3056], [36.8716, -1.3056], [36.8716, -1.3116], [36.8636, -1.3116], [36.8636, -1.3056],
-    ] as [number, number][],
+    centroid: centre("mukuru-kwa-reuben"),
+    boundary: ring("mukuru-kwa-reuben"),
   },
   {
     id: "10000000-0000-0000-0000-000000000002",
@@ -26,10 +32,8 @@ export const FIXTURE_PILOT_AREAS = [
     name: "Mukuru kwa Njenga",
     isActivePilot: true,
     populationEstimate: 90000,
-    centroid: [36.879, -1.3139] as [number, number],
-    boundary: [
-      [36.875, -1.3109], [36.883, -1.3109], [36.883, -1.3169], [36.875, -1.3169], [36.875, -1.3109],
-    ] as [number, number][],
+    centroid: centre("mukuru-kwa-njenga"),
+    boundary: ring("mukuru-kwa-njenga"),
   },
   {
     id: "10000000-0000-0000-0000-000000000003",
@@ -37,10 +41,8 @@ export const FIXTURE_PILOT_AREAS = [
     name: "Viwandani",
     isActivePilot: false,
     populationEstimate: 40000,
-    centroid: [36.858, -1.302] as [number, number],
-    boundary: [
-      [36.854, -1.299], [36.862, -1.299], [36.862, -1.305], [36.854, -1.305], [36.854, -1.299],
-    ] as [number, number][],
+    centroid: centre("viwandani"),
+    boundary: ring("viwandani"),
   },
   {
     id: "10000000-0000-0000-0000-000000000004",
@@ -113,7 +115,7 @@ export const FIXTURE_PILOT_METRICS = [
     pilotAreaId: "10000000-0000-0000-0000-000000000001",
     pilotAreaSlug: "mukuru-kwa-reuben",
     pilotAreaName: "Mukuru kwa Reuben",
-    reportsTotal: 1,
+    reportsTotal: 2,
     falseInformationRatePct: 0,
     avgVerificationSeconds: 120,
     alertsTotal: 1,
@@ -126,8 +128,8 @@ export const FIXTURE_PILOT_METRICS = [
     pilotAreaId: "10000000-0000-0000-0000-000000000002",
     pilotAreaSlug: "mukuru-kwa-njenga",
     pilotAreaName: "Mukuru kwa Njenga",
-    reportsTotal: 1,
-    falseInformationRatePct: 100,
+    reportsTotal: 2,
+    falseInformationRatePct: 50,
     avgVerificationSeconds: 120,
     alertsTotal: 1,
     alertsWithin30MinPct: 100,
@@ -148,7 +150,7 @@ export const FIXTURE_PUBLIC_ALERTS = [
       "ONYO LA MAFURIKO YALIYOTHIBITISHWA — Kivuko cha reli cha Kanini Road, Mukuru kwa Reuben. Maji yanapanda kwa kasi kando ya mifereji. Nenda maeneo ya juu mara moja na uepuke kivuko cha reli. Imethibitishwa na FloodFact AI.",
     landmark: "Kanini Road Railway Crossing",
     rainfallMmPerHour: 24.5,
-    riverLevelStatus: "Ngong River +1.4m above baseline",
+    riverLevelStatus: "Knee height at the culvert",
     ambassadorCount: 3,
     verificationSpeedSeconds: 84,
     createdAt: new Date(Date.now() - 1000 * 60 * 25).toISOString(),
@@ -163,7 +165,7 @@ export const FIXTURE_PUBLIC_ALERTS = [
       "ONYO LA MAFURIKO YALIYOTHIBITISHWA — Daraja la Likoni na kingo za Mto Ngong, Mukuru kwa Njenga. Mto umefurika kingo zake. Wakazi wa nyumba za mabondeni wahamie Shule ya Msingi ya Kwa Njenga mara moja. Imethibitishwa na FloodFact AI.",
     landmark: "Likoni Bridge & Embankment",
     rainfallMmPerHour: 22.0,
-    riverLevelStatus: "Ngong River +1.6m (High Hazard)",
+    riverLevelStatus: "Waist height by the bridge",
     ambassadorCount: 4,
     verificationSpeedSeconds: 92,
     createdAt: new Date(Date.now() - 1000 * 60 * 65).toISOString(),
@@ -178,7 +180,7 @@ export const FIXTURE_PUBLIC_ALERTS = [
       "HATARI YA MAFURIKO INAYOONGEZEKA — Mukuru kwa Njenga, karibu na Simba Cool na mfereji wa Mombasa Road. Maji mengi yanajikusanya kutokana na mifereji iliyoziba. Weka watoto na mali salama ndani. Imethibitishwa na FloodFact AI.",
     landmark: "Simba Cool / Mombasa Rd Culvert",
     rainfallMmPerHour: 14.8,
-    riverLevelStatus: "Drainage runoff pooling",
+    riverLevelStatus: "Pooling at the drains",
     ambassadorCount: 2,
     verificationSpeedSeconds: 110,
     createdAt: new Date(Date.now() - 1000 * 60 * 115).toISOString(),
@@ -193,7 +195,7 @@ export const FIXTURE_PUBLIC_ALERTS = [
       "HATARI YA MAFURIKO INAYOONGEZEKA — Njia ya daraja la watembea kwa miguu la Gatwekera, Mukuru kwa Reuben. Mvua ya wastani inanyesha na maji yanatuama kwenye njia. Kuwa makini. Imethibitishwa na FloodFact AI.",
     landmark: "Gatwekera Footbridge Path",
     rainfallMmPerHour: 11.5,
-    riverLevelStatus: "Normal channel flow (+0.4m)",
+    riverLevelStatus: "Below ankle height",
     ambassadorCount: 2,
     verificationSpeedSeconds: 104,
     createdAt: new Date(Date.now() - 1000 * 60 * 190).toISOString(),

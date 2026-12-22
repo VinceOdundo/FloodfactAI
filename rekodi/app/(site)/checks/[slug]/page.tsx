@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { day, VerdictLabel } from "@/components/ui";
+import { PageScan } from "@/components/scan";
+import { day, recordLink, VerdictLabel } from "@/components/ui";
 import { pageLink, VERDICT, type LiveCheck } from "@/lib/core/verdicts";
 import { one, rows } from "@/lib/db";
+import { scan } from "@/lib/page-view";
 import { env } from "@/lib/env";
 
 const load = cache((slug: string) => one<LiveCheck>("select * from rekodi.live_checks where slug = $1", [slug]));
@@ -27,6 +29,7 @@ export default async function Check({ params }: PageProps<"/checks/[slug]">) {
   if (!c) notFound();
   const versions = await rows<{ id: number; verdict: LiveCheck["verdict"]; correction_note: string | null; published_at: Date }>(
     "select id, verdict, correction_note, published_at from rekodi.publications where check_id = $1 order by id desc", [c.check_id]);
+  const scans = await Promise.all(c.evidence.map((e) => (e.documentId && e.page ? scan(e.documentId, e.page, e.quote) : null)));
   const url = `${env.APP_URL}/checks/${c.slug}`;
   const v = VERDICT[c.verdict];
   const jsonLd = {
@@ -44,7 +47,7 @@ export default async function Check({ params }: PageProps<"/checks/[slug]">) {
     <article className="pt-10 sm:pt-14">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <p className="text-soft">Claim</p>
-      <h1 className="mt-1 max-w-4xl text-3xl leading-tight sm:text-[2.6rem] sm:leading-[1.14]">{c.claim_text}</h1>
+      <h1 className="mt-1 max-w-5xl text-3xl leading-tight font-bold sm:text-5xl sm:leading-[1.08]">{c.claim_text}</h1>
       <div className="mt-8 grid gap-10 border-t-2 border-ink pt-6 lg:grid-cols-[17rem_1fr] lg:gap-14">
         <div>
           <VerdictLabel verdict={c.verdict} large />
@@ -64,11 +67,12 @@ export default async function Check({ params }: PageProps<"/checks/[slug]">) {
         <h2 className="text-2xl">The evidence</h2>
         <ol className="mt-4">
           {c.evidence.map((e, i) => (
-            <li key={i} className="border-t border-line py-6">
+            <li key={i} className="border-t border-line py-8">
+              {!!scans[i]?.boxes.length && <div className="mb-6 max-w-4xl"><PageScan {...scans[i]} crop alt={`Page ${e.page} as printed, with the quote marked`} /></div>}
               <blockquote className="max-w-3xl font-record text-xl leading-relaxed">“{e.quote}”</blockquote>
               <p className="mt-3 text-[0.95rem] text-soft">{[e.speaker, e.title, e.page && `page ${e.page}`].filter(Boolean).join(", ")}{!e.isPrimary && ". Secondary source"}</p>
               <p className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-[0.95rem]">
-                {e.documentId && <Link className="link" href={`/record/${e.documentId}?page=${e.page}`}>Read the page</Link>}
+                {e.documentId && <Link className="link" href={recordLink(e.documentId, e.page, e.quote)}>See the whole page</Link>}
                 <a className="link" href={pageLink(e.url, e.page)} rel="noopener">{e.isPrimary ? "Official PDF" : "Open the source"}</a>
               </p>
             </li>

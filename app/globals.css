@@ -1,25 +1,17 @@
 @import "tailwindcss";
 
 /*
- * Two design languages, one codebase:
- *  - "Field" (public site, resident report form, ambassador PWA): warm,
- *    high-contrast, readable in direct sunlight on cheap Android screens.
- *  - "Ops" (admin mission-control): dark, dense, monospace-forward — applied
- *    via [data-surface="ops"] on a route-group layout, never globally.
- * Classification colors are shared across both: they mean the same thing
- * everywhere in the product.
+ * Two surfaces, one codebase:
+ *  - "Field" (public site, report form, ambassador app): warm paper, dark ink,
+ *    readable in sunlight on a cheap Android screen.
+ *  - "Ops" ([data-surface="ops"], staff screens): the same ink on a cooler, denser page.
+ * The verdict colours mean the same thing everywhere and are never used as decoration.
+ * Both surfaces are always light, so a text and background pair can never drift apart.
  *
- * Brand system: a deep teal-forest palette with a warm cream counterpoint —
- * premium and grounded, never bright/startup-glossy. A serif carries display
- * headlines (the editorial, trustworthy register); the grotesque sans carries
- * everything functional (nav, forms, data). See docs/ARCHITECTURE.md.
+ * Type: Source Serif 4 at its display cut for page headlines only. Geist for everything else.
+ * Shape: hairlines and alignment do the grouping. No shadows, no pills around plain text.
  */
 
-/* Field surface is always light — never follows the OS color scheme. A
-   fixed palette here means a token pairing (background + text) can't drift
-   out of sync the way it can when one half of a pair shifts with
-   prefers-color-scheme and the other doesn't. Ops (below) stays forced-dark
-   for the same reason, just at the other end. */
 :root {
   color-scheme: light;
 
@@ -48,17 +40,17 @@
   --safe: #15803d;
 
   --surface: #ffffff;
-  --surface-muted: #f2ede2;
-  --border: #e5ded0;
+  --surface-muted: #f1ece1;
+  --border: #ddd5c5;
+  --water: #8fd3dc;
 }
 
-/* Ops surface: grounded, high-contrast light control room by default */
 [data-surface="ops"] {
-  --background: #f6f3eb;
+  --background: #f7f6f2;
   --foreground: #0f172a;
   --surface: #ffffff;
-  --surface-muted: #ece6d8;
-  --border: #ddd5c4;
+  --surface-muted: #eeece5;
+  --border: #dad7cc;
   --verified-bg: #fef2f2;
   --elevated-bg: #fffbeb;
   --false-info-bg: #f1f5f9;
@@ -92,23 +84,50 @@
   --color-false-info: var(--false-info);
   --color-false-info-bg: var(--false-info-bg);
   --color-safe: var(--safe);
+  --color-water: var(--water);
+
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1.1rem;
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-serif: var(--font-source-serif);
 }
 
-body {
-  background: var(--color-background);
-  color: var(--color-foreground);
+@layer base {
+  * { border-color: var(--color-border); }
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+  body { background: var(--color-background); color: var(--color-foreground); }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, [role="button"], summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-brand-500); outline-offset: 2px; }
+  .on-dark :focus-visible { outline-color: var(--color-water); }
+  ::selection { background: var(--brand-100); color: var(--brand-950); }
 }
 
-* {
-  border-color: var(--color-border);
-}
+@utility wrap { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+@utility display { @apply font-serif font-medium tracking-[-0.022em]; font-optical-sizing: auto; }
+@utility field { @apply w-full rounded-md border border-foreground/35 bg-surface px-3.5 py-3 text-base text-foreground placeholder:text-foreground/55; }
+@utility text-link { @apply font-medium text-brand-600 underline decoration-brand-500/40 underline-offset-4 hover:decoration-brand-500; }
 
-/* Dark-teal hero band, used on the marketing landing page and login — a
-   single deliberate diagonal, no soft glow/blur layered on top of it. */
-.bg-hero-gradient {
-  background: linear-gradient(155deg, var(--brand-800) 0%, var(--brand-900) 55%, var(--brand-950) 100%);
+input[type="range"].slider { appearance: none; height: 2.75rem; width: 100%; background: transparent; cursor: pointer; }
+.slider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--brand-500) var(--fill, 50%), color-mix(in srgb, var(--foreground) 22%, transparent) var(--fill, 50%)); }
+.slider::-moz-range-track { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--foreground) 22%, transparent); }
+.slider::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--brand-500); }
+.slider::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%; background: var(--brand-600); border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--brand-600); }
+.slider::-moz-range-thumb { width: 21px; height: 21px; border-radius: 50%; background: var(--brand-600); border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--brand-600); }
+
+/* The Ngong River on the opening map: drawn once, then a slow current. */
+@keyframes river-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes river-flow { to { stroke-dashoffset: -120; } }
+@keyframes roofs-in { from { opacity: 0; } }
+.river-draw { stroke-dasharray: 1; animation: river-draw 2.6s cubic-bezier(0.3, 0, 0.2, 1) both; }
+.river-flow { stroke-dasharray: 14 46; animation: river-flow 9s linear infinite; }
+.roofs-in { animation: roofs-in 1.4s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+  .river-draw { stroke-dasharray: none; }
 }

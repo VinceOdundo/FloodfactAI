@@ -1,38 +1,27 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { Card } from "@/components/ui/card";
-import { ClassificationBadge } from "@/components/classification-badge";
 import { ConfirmFloodingForm } from "@/components/ambassador/confirm-flooding-form";
+import { ClassificationBadge } from "@/components/classification-badge";
 import { getCaseDetail } from "@/lib/data/queries/ambassador";
 
 export default async function CaseDetailPage(props: PageProps<"/ambassador/cases/[id]">) {
-  const { id } = await props.params;
-  const report = await getCaseDetail(id);
+  const report = await getCaseDetail((await props.params).id);
   if (!report) notFound();
+  const when = new Date(report.createdAt).toLocaleString("en-GB", { weekday: "long", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" });
 
   return (
-    <div className="space-y-4">
-      <Link href="/ambassador" className="inline-flex items-center gap-1.5 text-xs text-foreground/50 hover:text-foreground">
-        <ArrowLeft className="h-3.5 w-3.5" />
-        Back to queue
-      </Link>
-      <div>
-        <p className="text-xs text-foreground/50">{new Date(report.createdAt).toLocaleString()}</p>
-        <p className="mt-1 text-lg leading-snug font-medium text-foreground">{report.rawText}</p>
-        {report.claimedLocationText && <p className="mt-1 text-sm text-foreground/60">{report.claimedLocationText}</p>}
-      </div>
-
+    <>
+      <Link href="/ambassador" className="text-link inline-flex min-h-11 items-center gap-1.5 text-base"><ArrowLeft aria-hidden className="size-4.5" />All reports</Link>
+      <h1 className="mt-3 text-2xl leading-snug font-semibold">{report.rawText}</h1>
+      <p className="mt-3 text-base text-foreground/75">{[report.claimedLocationText, when].filter(Boolean).join(", ")}</p>
       {report.classification && (
-        <Card>
-          <ClassificationBadge classification={report.classification.classification} />
-          <p className="mt-2 text-sm">{report.classification.rationaleEn}</p>
-        </Card>
+        <div className="mt-6 border-y border-foreground/25 py-4">
+          <ClassificationBadge classification={report.classification.classification} className="text-lg" />
+          <p className="mt-2 text-base leading-relaxed">{report.classification.rationaleEn}</p>
+        </div>
       )}
-
-      <Card>
-        <ConfirmFloodingForm reportId={report.id} />
-      </Card>
-    </div>
+      <div className="mt-7"><ConfirmFloodingForm reportId={report.id} /></div>
+    </>
   );
 }

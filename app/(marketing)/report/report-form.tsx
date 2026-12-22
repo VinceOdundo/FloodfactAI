@@ -46,70 +46,38 @@ export function ReportForm() {
 
   if (status === "done") {
     return (
-      <div className="rounded-2xl border border-safe/30 bg-safe/10 p-6 text-center">
-        <p className="text-lg font-semibold text-safe">Report received.</p>
-        <p className="mt-2 text-sm text-foreground/70">
-          We&apos;re cross-checking it against current rainfall, flood-risk and historical data now. If you
-          gave us a phone number, you&apos;ll get the result there.
+      <div role="status" className="border-y border-foreground/25 py-8">
+        <p className="display text-4xl">Report received.</p>
+        <p className="mt-3 max-w-lg text-lg leading-relaxed text-foreground/80">
+          It is being checked against rain, risk maps and past floods now. If you gave a phone number, the answer goes there.
         </p>
-        <Button className="mt-4" variant="outline" onClick={() => setStatus("idle")}>
-          Submit another report
-        </Button>
+        <Button className="mt-6" variant="outline" onClick={() => setStatus("idle")}>Send another report</Button>
       </div>
     );
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6"
-    >
+    <form onSubmit={handleSubmit} className="space-y-6">
       <div>
-        <label htmlFor="rawText" className="block text-sm font-medium">
-          What are you seeing or hearing? *
-        </label>
-        <textarea
-          id="rawText"
-          name="rawText"
-          required
-          minLength={3}
-          maxLength={2000}
-          rows={4}
-          placeholder="e.g. Water is rising fast near the railway crossing on Kanini Road"
-          className="mt-1.5 w-full rounded-xl border border-border bg-background p-3 text-base focus:border-brand-500 focus:outline-none"
-        />
+        <label htmlFor="rawText" className="block text-lg font-semibold">What are you seeing or hearing?</label>
+        <textarea id="rawText" name="rawText" required minLength={3} maxLength={2000} rows={5} className="field mt-2 text-lg"
+          placeholder="Water is rising fast near the railway crossing on Kanini Road" />
       </div>
-      <div>
-        <label htmlFor="claimedLocationText" className="block text-sm font-medium">
-          Where? (street, landmark, or sub-area)
-        </label>
-        <input
-          id="claimedLocationText"
-          name="claimedLocationText"
-          maxLength={200}
-          placeholder="e.g. Kanini Road, Mukuru kwa Reuben"
-          className="mt-1.5 w-full rounded-xl border border-border bg-background p-3 text-base focus:border-brand-500 focus:outline-none"
-        />
+      <div className="grid gap-6 sm:grid-cols-2">
+        <div>
+          <label htmlFor="claimedLocationText" className="block text-lg font-semibold">Where?</label>
+          <p id="where-hint" className="text-base text-foreground/75">A road, landmark or area</p>
+          <input id="claimedLocationText" name="claimedLocationText" maxLength={200} aria-describedby="where-hint" className="field mt-2" />
+        </div>
+        <div>
+          <label htmlFor="phoneE164" className="block text-lg font-semibold">Phone number</label>
+          <p id="phone-hint" className="text-base text-foreground/75">Optional, to get the answer</p>
+          <input id="phoneE164" name="phoneE164" type="tel" autoComplete="tel" placeholder="+254" aria-describedby="phone-hint" className="field mt-2" />
+        </div>
       </div>
-      <div>
-        <label htmlFor="phoneE164" className="block text-sm font-medium">
-          Phone number (optional — to receive the verified result directly)
-        </label>
-        <input
-          id="phoneE164"
-          name="phoneE164"
-          type="tel"
-          placeholder="+254712345678"
-          className="mt-1.5 w-full rounded-xl border border-border bg-background p-3 text-base focus:border-brand-500 focus:outline-none"
-        />
-      </div>
-      {status === "error" && (
-        <p role="alert" className="rounded-lg border border-verified/25 bg-verified-bg px-3 py-2.5 text-sm text-verified">
-          {errorMessage}
-        </p>
-      )}
-      <Button type="submit" size="lg" className="w-full" disabled={status === "submitting"}>
-        {status === "submitting" ? "Submitting…" : "Submit report"}
+      {status === "error" && <p role="alert" className="border-l-4 border-verified bg-verified-bg px-4 py-3 text-base">{errorMessage}</p>}
+      <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={status === "submitting"}>
+        {status === "submitting" ? "Sending…" : "Submit report"}
       </Button>
     </form>
   );

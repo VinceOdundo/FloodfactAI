@@ -14,8 +14,8 @@ export default async function Record({ searchParams }: PageProps<"/record">) {
   return (
     <>
       <PageTitle title="Search the record">The exact words from official documents, with the speaker and the page.</PageTitle>
-      <form className="flex max-w-2xl gap-2" role="search">
-        <input className="field text-lg" type="search" name="q" defaultValue={q} required aria-label="Search official documents" placeholder="A name, place, Bill or amount" />
+      <form className="flex max-w-3xl gap-2" role="search">
+        <input className="field min-h-14 text-xl" type="search" name="q" defaultValue={q} required aria-label="Search official documents" placeholder="A name, place, Bill or amount" />
         <button className="btn">Search</button>
       </form>
       <div className="mt-10">
@@ -30,11 +30,11 @@ export default async function Record({ searchParams }: PageProps<"/record">) {
         )}
         {!q && (
           <>
-            <h2 className="text-xl">Documents in the archive</h2>
+            <h2 className="rule-top pt-4 text-2xl font-bold">Documents in the archive</h2>
             <ul className="mt-3">
               {docs.map((d) => (
                 <li key={d.id} className="border-t border-line">
-                  <Link href={`/record/${d.id}`} className="group flex flex-wrap items-baseline justify-between gap-x-6 py-3.5">
+                  <Link href={`/record/${d.id}`} className="group flex flex-wrap items-baseline justify-between gap-x-6 py-4 text-lg">
                     <span className="group-hover:underline">{d.title}</span>
                     <span className="text-[0.95rem] text-soft tabular-nums">{d.page_count} pages, saved {day(d.fetched_at)}</span>
                   </Link>

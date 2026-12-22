@@ -16,12 +16,12 @@ export function RevealContactButton({ reportId }: { reportId: string }) {
   }
 
   if (result) {
-    return <p className="text-xs text-foreground/60">{result.join(", ")}</p>;
+    return <p className="text-lg font-semibold">{result.join(", ")}</p>;
   }
 
   return (
-    <Button variant="outline" size="sm" onClick={handleClick} disabled={pending}>
-      {pending ? "Revealing…" : "Reveal contact (audited)"}
+    <Button variant="outline" onClick={handleClick} disabled={pending}>
+      {pending ? "Opening…" : "Show phone number"}
     </Button>
   );
 }

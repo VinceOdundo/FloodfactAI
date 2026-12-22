@@ -1,172 +1,88 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  AlertTriangle,
-  HelpCircle,
-  Smartphone,
-  Globe,
-  Users,
-  MapPin,
-  Clock,
-  Radio,
-} from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { ArrowLeft } from "lucide-react";
 import { ClassificationBadge } from "@/components/classification-badge";
 import { RevealContactButton } from "@/components/admin/reveal-contact-button";
-import { WhatsAppLogo } from "@/components/brand/whatsapp-logo";
+import { CHANNEL } from "@/components/admin/report-rows";
 import { ReportAttachment } from "@/components/admin/report-attachment";
 import { getReportDetail } from "@/lib/data/queries/admin";
 
-const QUALITY_ICON: Record<string, typeof CheckCircle2> = {
-  ok: CheckCircle2,
-  degraded: AlertTriangle,
-  unavailable: HelpCircle,
+const SOURCE: Record<string, string> = {
+  open_meteo: "Rain in the last 3 hours, mm", arcgis_flood_risk: "Mapped flood-risk zone", historical_base_rate: "Past flooding here",
+  corroboration: "Other nearby reports", ambassador_ground_truth: "Ambassador on the ground", rumor_pattern_similarity: "Match to a known rumour", river_level: "River level",
 };
-
-const CHANNEL_CONFIG: Record<string, { label: string; icon: React.ComponentType<{ className?: string }>; color: string; bg: string }> = {
-  whatsapp: { label: "WhatsApp", icon: WhatsAppLogo, color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200" },
-  sms: { label: "SMS", icon: Smartphone, color: "text-amber-700", bg: "bg-amber-50 border-amber-200" },
-  web: { label: "Web Portal", icon: Globe, color: "text-sky-700", bg: "bg-sky-50 border-sky-200" },
-  ambassador: { label: "Ambassador", icon: Users, color: "text-purple-700", bg: "bg-purple-50 border-purple-200" },
-};
+const QUALITY: Record<string, string> = { ok: "Good", degraded: "Partial", unavailable: "Not available" };
+const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" });
 
 export default async function ReportDetailPage(props: PageProps<"/admin/reports/[id]">) {
   const { id } = await props.params;
   const report = await getReportDetail(id);
   if (!report) notFound();
 
-  const channel = CHANNEL_CONFIG[report.sourceChannel] ?? CHANNEL_CONFIG.web;
-  const ChannelIcon = channel.icon;
-
   return (
-    <div className="max-w-4xl space-y-6">
-      <Link href="/admin/reports" className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 hover:text-brand-700 hover:underline">
-        <ArrowLeft className="h-3.5 w-3.5" />
-        Back to all reports
-      </Link>
-
-      <div className="rounded-2xl border border-border bg-surface p-6 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3.5">
-          <div className="flex items-center gap-2">
-            <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-2xs font-semibold ${channel.bg} ${channel.color}`}>
-              <ChannelIcon className="h-3 w-3 shrink-0" />
-              <span>{channel.label}</span>
-            </span>
-            <span className="text-2xs font-mono text-foreground/40">
-              ID: {report.id.slice(0, 8)}
-            </span>
-          </div>
-          <div className="flex items-center gap-3 text-2xs text-foreground/50">
-            <span className="flex items-center gap-1 font-medium text-brand-700">
-              <MapPin className="h-3 w-3" />
-              {report.pilotAreaName ?? "Mukuru Sector"}
-            </span>
-            <span>·</span>
-            <span className="flex items-center gap-1">
-              <Clock className="h-3 w-3" />
-              {new Date(report.createdAt).toLocaleString()}
-            </span>
-          </div>
-        </div>
-
-        <div className="mt-4">
-          <p className="text-xs font-bold uppercase tracking-wider text-foreground/40">Incoming Signal Text</p>
-          <p className="mt-1.5 text-base font-medium leading-relaxed text-foreground">
-            &ldquo;{report.rawText}&rdquo;
-          </p>
-          {report.mediaUrls.map((ref, i) => (
-            <ReportAttachment key={ref} mediaRef={ref} src={`/api/admin/reports/${report.id}/media/${i}`} />
-          ))}
-        </div>
-      </div>
+    <article className="max-w-5xl">
+      <Link href="/admin/reports" className="text-link inline-flex min-h-11 items-center gap-1.5"><ArrowLeft aria-hidden className="size-4" />All reports</Link>
+      <h1 className="mt-3 max-w-4xl text-3xl leading-snug font-semibold tracking-tight">{report.rawText}</h1>
+      <p className="mt-3 text-base text-foreground/75">
+        {report.pilotAreaName ?? "Place not known"}, {CHANNEL[report.sourceChannel] ?? report.sourceChannel}, {when(report.createdAt)}
+      </p>
+      {report.mediaUrls.map((ref, i) => (
+        <ReportAttachment key={ref} mediaRef={ref} src={`/api/admin/reports/${report.id}/media/${i}`} />
+      ))}
 
       {report.classification && (
-        <Card className="p-5">
-          <div className="flex items-center justify-between">
-            <ClassificationBadge classification={report.classification.classification} />
-            <span className="text-xs font-semibold text-foreground/70">
-              Pipeline Confidence: {Math.round(report.classification.confidence * 100)}%
-            </span>
+        <section aria-label="Verdict" className="mt-8 bg-surface p-5 sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <ClassificationBadge classification={report.classification.classification} className="text-xl" />
+            <span className="text-foreground/80">{Math.round(report.classification.confidence * 100)}% confidence</span>
           </div>
-          <p className="mt-3 text-sm leading-relaxed text-foreground/80">{report.classification.rationaleEn}</p>
+          <p className="mt-3 max-w-3xl text-lg leading-relaxed">{report.classification.rationaleEn}</p>
           {report.classification.insufficientEvidence && (
-            <p className="mt-2.5 rounded-xl border border-amber-500/20 bg-amber-50/60 p-3 text-xs font-medium text-amber-900">
-              Flagged as insufficient evidence: routed for human review rather than a confident automated verdict.
-            </p>
+            <p className="mt-4 border-l-4 border-elevated pl-4 font-medium">There was not enough evidence, so this went to a person instead of being answered automatically.</p>
           )}
-        </Card>
+        </section>
       )}
 
-      <Card>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-foreground/60">Evidence snapshot</h2>
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left text-xs uppercase text-foreground/40">
-              <th className="pb-2">Source</th>
-              <th className="pb-2">Quality</th>
-              <th className="pb-2">Value</th>
-              <th className="pb-2">Fetched</th>
-            </tr>
-          </thead>
-          <tbody>
-            {report.evidence.map((e, i) => {
-              const QualityIcon = QUALITY_ICON[e.quality] ?? HelpCircle;
-              return (
-                <tr key={i} className="border-t border-border">
-                  <td className="py-2">{e.source.replace(/_/g, " ")}</td>
-                  <td className="py-2 capitalize">
-                    <span className="flex items-center gap-1.5">
-                      <QualityIcon className="h-3.5 w-3.5 text-foreground/50" />
-                      {e.quality}
-                    </span>
-                  </td>
-                  <td className="py-2 font-mono text-xs">{e.numericValue !== null ? e.numericValue : "N/A"}</td>
-                  <td className="py-2 text-foreground/50">{new Date(e.fetchedAt).toLocaleTimeString()}</td>
-                </tr>
-              );
-            })}
-            {report.evidence.length === 0 && (
-              <tr>
-                <td colSpan={4} className="py-3 text-foreground/50">
-                  No evidence recorded yet.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </Card>
+      <section className="mt-10">
+        <h2 className="text-xl font-semibold">Evidence</h2>
+        {report.evidence.length === 0 ? <p className="mt-2 text-foreground/75">None recorded yet.</p> : (
+          <div className="mt-2 overflow-x-auto">
+            <table className="w-full min-w-[34rem] text-left text-base">
+              <thead><tr className="border-y border-foreground/25">{["Source", "Reading", "Quality", "Checked at"].map((h) => <th key={h} className="py-3 pr-6 font-semibold">{h}</th>)}</tr></thead>
+              <tbody>
+                {report.evidence.map((e, i) => (
+                  <tr key={i} className="border-b border-border">
+                    <td className="py-3 pr-6">{SOURCE[e.source] ?? e.source.replace(/_/g, " ")}</td>
+                    <td className="py-3 pr-6 font-semibold tabular-nums">{e.numericValue ?? "None"}</td>
+                    <td className="py-3 pr-6">{QUALITY[e.quality] ?? e.quality}</td>
+                    <td className="py-3 text-foreground/75">{when(e.fetchedAt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       {report.alerts.length > 0 && (
-        <Card>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-foreground/60">Alert delivery</h2>
-          {report.alerts.map((alert) => (
-            <div key={alert.id} className="mb-3 last:mb-0">
-              <p className="text-sm">{alert.messageEn}</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {alert.deliveries.map((d, i) => (
-                  <span
-                    key={i}
-                    className="rounded-full bg-surface-muted px-2 py-0.5 text-xs"
-                  >
-                    {d.channel}: {d.status}
-                  </span>
-                ))}
-              </div>
-            </div>
-          ))}
-        </Card>
+        <section className="mt-10">
+          <h2 className="text-xl font-semibold">What was sent</h2>
+          <ul className="mt-2 border-t border-foreground/25">
+            {report.alerts.map((alert) => (
+              <li key={alert.id} className="border-b border-border py-4">
+                <p className="max-w-3xl leading-relaxed">{alert.messageEn}</p>
+                <p className="mt-2 text-sm text-foreground/75">{alert.deliveries.map((d) => `${CHANNEL[d.channel] ?? d.channel}: ${d.status}`).join(", ") || "Not delivered to anyone yet"}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
-      <Card>
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-foreground/60">Reporter contact</h2>
-        <p className="mb-2 text-xs text-foreground/50">
-          Phone numbers are stored separately with no default read access. Revealing one is logged to the
-          audit trail.
-        </p>
+      <section className="mt-10 border-t border-foreground/25 pt-6">
+        <h2 className="text-xl font-semibold">Who reported it</h2>
+        <p className="mt-1.5 mb-4 max-w-2xl text-foreground/80">Phone numbers are kept apart from reports. Your name is logged each time you view one.</p>
         <RevealContactButton reportId={report.id} />
-      </Card>
-    </div>
+      </section>
+    </article>
   );
 }

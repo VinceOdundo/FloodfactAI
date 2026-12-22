@@ -93,6 +93,20 @@ phones, rather than the sandbox simulator) is the only remaining step before liv
 understanding and plain-language rationale generation — never the classification decision itself.
 See `docs/ARCHITECTURE.md` for why.
 
+## The map of Mukuru — OpenStreetMap
+
+`scripts/build_geo.py` turns OpenStreetMap extracts into the files the site serves: 37,784 building
+footprints (`public/geo/roofs.webp`), the Ngong River, streams, roads and railway
+(`lib/geo/mukuru.json`), and every building within 100 m of the river (`public/geo/near-river.json`)
+for the slider on the home page. Counts are of mapped footprints in and next to the pilot wards, not
+of households. Distance is measured to the centre line of the river. It is not a flood model: free
+elevation data here is too coarse to say how high a building stands above the water.
+
+OpenStreetMap data is available under the ODbL. Every page that shows the map credits it.
+
+The rain on the home, alerts and admin pages comes from Open-Meteo (`lib/data/rain.ts`), refreshed
+every 15 minutes. When the service does not answer, the pages say so and show no number.
+
 ## Pilot-area boundaries
 
 **Real for the 3 active pilot areas.** Mukuru kwa Reuben, Mukuru kwa Njenga, and Viwandani use real
